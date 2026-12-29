@@ -697,62 +697,74 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">🔴 優先追蹤紅字</h2>
-            <span class="pill pill-error">3 項</span>
+            <span class="pill pill-error" id="alertRedCount">4 項</span>
           </div>
           <ul class="insight-list">
             <li class="insight-item error">
-              <div class="insight-item-title"><span>胸部 X 光連續 2 次異常</span><span class="pill pill-error">最優先</span></div>
-              <p>112 年疑兩側肺野結節狀陰影；114 年左上肺野小結節或重疊陰影，建議胸腔科門診追蹤並評估 LDCT。</p>
+              <div class="insight-item-title"><span>肺部影像需追蹤比對</span><span class="pill pill-error">最優先</span></div>
+              <p>111.12 LDCT 無明顯結節（僅左肺下葉輕微片狀擴張不全），但 112、114 年胸部 X 光連兩次出現結節／重疊陰影，建議攜帶舊片至胸腔科評估。</p>
             </li>
-            <li class="insight-item error">
-              <div class="insight-item-title"><span>體重、BMI 與腰圍創新高</span><span class="pill pill-error">肥胖</span></div>
-              <p>體重 93.3 kg、BMI 30.92、腰圍 97 cm（超標 7 cm），較 106 年明顯上升，建議規劃減重與飲食控制。</p>
+            <li class="insight-item error" id="alertWeightItem">
+              <div class="insight-item-title"><span id="alertWeightTitle">體位肥胖與胰島素抗性偏高</span><span class="pill pill-error" id="alertWeightBadge">肥胖</span></div>
+              <p id="alertWeightDesc">114.05 健檢體重 93.3 kg（BMI 30.92）、腰圍 97 cm；111.12 體脂 30.5%、HOMA-IR 達 2.80（上限 1.4），建議持續減糖減重。</p>
             </li>
             <li class="insight-item error">
               <div class="insight-item-title"><span>左耳高頻聽力新增紅字</span><span class="pill pill-error">新增</span></div>
               <p>114 年左耳 6k Hz 達 40 dB、8k Hz 達 45 dB（正常 ≤ 25 dB），作業時務必配戴耳塞／耳罩並追蹤。</p>
             </li>
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>腦部 MRI 既有發現（111.12）</span><span class="pill pill-error">神外/ENT</span></div>
+              <p>右側脈絡膜囊腫 1.2 cm（神外定期追蹤）；雙側上頷竇囊腫／左側副鼻竇炎（耳鼻喉科追蹤）。腦血管則無狹窄或動脈瘤。</p>
+            </li>
           </ul>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🟡 臨界值與隱性趨勢</h2>
-            <span class="pill pill-warning">3 項</span>
+            <h2 class="card-title">🟡 臨界值與留意項目</h2>
+            <span class="pill pill-warning">4 項</span>
           </div>
           <ul class="insight-list">
             <li class="insight-item warning">
               <div class="insight-item-title"><span>血壓逼近高血壓上限</span><span>136/86</span></div>
-              <p>收縮壓與舒張壓雙雙來到歷年最高點，建議養成居家 722 血壓量測習慣。</p>
+              <p>114 年收縮壓與舒張壓雙雙創歷年高點，建議養成居家 722 血壓量測習慣。</p>
             </li>
             <li class="insight-item warning">
-              <div class="insight-item-title"><span>眼壓接近正常上限</span><span>18 / 19</span></div>
-              <p>114 年首次納入眼壓，左眼 18、右眼 19 mmHg（上限 20），建議定期追蹤眼底與眼壓。</p>
+              <div class="insight-item-title"><span>眼壓長期偏高段</span><span>18 / 19</span></div>
+              <p>111.12（18.3/17.5）與 114.05（18/19 mmHg）均接近上限 20，建議定期追蹤眼底。</p>
             </li>
             <li class="insight-item warning">
-              <div class="insight-item-title"><span>飯前血糖穩定墊高</span><span>79 → 85</span></div>
-              <p>雖仍在正常區間，但連續 5 次呈現緩步微升，建議下次健檢加選糖化血色素（HbA1c）。</p>
+              <div class="insight-item-title"><span>攝護腺輕度肥大（111.12）</span><span>PSA 1.21</span></div>
+              <p>111.12 超音波顯示輕度肥大，PSA 1.212 ng/mL 正常（&lt;4），建議定期追蹤。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>B 肝無抗體 &amp; 家族史留意</span><span>疫苗評估</span></div>
+              <p>111.12 B 肝抗原與抗體皆陰性，可評估補打疫苗；另留意家族史（食道癌／乳癌）定期篩檢。</p>
             </li>
           </ul>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🟢 顯著改善與維持亮點</h2>
-            <span class="pill pill-success">3 項</span>
+            <h2 class="card-title">🟢 顯著改善與優良項目</h2>
+            <span class="pill pill-success">4 項</span>
           </div>
           <ul class="insight-list">
             <li class="insight-item success">
               <div class="insight-item-title"><span>血脂控制達歷年最佳</span><span>LDL 69</span></div>
-              <p>總膽固醇 211 → 125、LDL 134 → 69、TG 127 → 82 mg/dl，各項血脂皆顯著改善並穩定維持。</p>
+              <p>110 年膽固醇紅字、111.12 TG 166 紅字；112 年起顯著改善，114 年總膽固醇 125、LDL 69、TG 82 創歷年最佳。</p>
             </li>
             <li class="insight-item success">
               <div class="insight-item-title"><span>輕度脂肪肝回復正常</span><span>腹超正常</span></div>
-              <p>110、112 年腹部超音波皆顯示輕度脂肪肝，114 年已回復正常，肝指數（GOT/GPT/GGT）亦穩定。</p>
+              <p>110、112 年為輕度脂肪肝，111.12 與 114.05 皆為正常，肝指數亦維持穩定。</p>
             </li>
             <li class="insight-item success">
               <div class="insight-item-title"><span>腎功能回升、尿液全正常</span><span>eGFR 87.8</span></div>
-              <p>eGFR 從 112 年的 69.8 明顯回升至 87.8（肌酸酐 0.95），尿液與糞便潛血歷年皆為陰性。</p>
+              <p>eGFR 從 112 年 69.8 回升至 87.8（肌酸酐 0.95），114 年尿液與糞便潛血皆陰性。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>多項進階檢查表現優良</span><span>111.12</span></div>
+              <p>頸動脈無增厚、骨質密度正常（腰椎 Z=1.3）、甲狀腺正常、6 項腫瘤標記全數正常。</p>
             </li>
           </ul>
         </div>
@@ -763,8 +775,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">體重與腰圍 8 年變化</h2>
-              <p class="card-desc">體重 +11.5 kg、腰圍 +12 cm（虛線為男性腰圍標準 90 cm）</p>
+              <h2 class="card-title">體重與腰圍歷年變化（含最新 Garmin）</h2>
+              <p class="card-desc" id="overviewBodyDesc">虛線為男性腰圍標準 90 cm；連線 Garmin 後將自動接上最新體重</p>
             </div>
           </div>
           <div class="chart-wrap"><canvas id="overviewBodyChart"></canvas></div>
@@ -773,7 +785,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">血脂控制成效（106–114 年）</h2>
-              <p class="card-desc">112 年起總膽固醇與 LDL 明顯回落至優良區間</p>
+              <p class="card-desc">112 年起總膽固醇、LDL 與 TG 明顯回落至優良區間</p>
             </div>
           </div>
           <div class="chart-wrap"><canvas id="overviewLipidChart"></canvas></div>
@@ -784,8 +796,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">胸腹腔影像與心肺檢查歷年演變</h2>
-            <p class="card-desc">整理歷年胸部 X 光、腹部超音波、心電圖與肺功能紀錄</p>
+            <h2 class="card-title">胸腹腔、高階影像與心肺檢查歷年演變</h2>
+            <p class="card-desc">整合歷年胸部 X 光、腹部超音波、111.12 低劑量肺部 CT、腦部 MRI、頸動脈與攝護腺超音波</p>
           </div>
         </div>
         <div class="imaging-grid">
@@ -800,6 +812,12 @@
             <div>胸部 X 光：<span class="val-success">正常</span></div>
             <div>腹部超音波：<span class="val-error">輕度脂肪肝</span>（胰臟干擾）</div>
             <div>心電圖：<span class="val-success">正常</span></div>
+          </div>
+          <div class="imaging-card">
+            <div class="imaging-year">111.12.09（進階健檢）</div>
+            <div>肺部 LDCT：<span class="val-warning">無結節；左肺下葉輕微擴張不全</span></div>
+            <div>腦部 MRI：<span class="val-error">右側脈絡膜囊腫 1.2cm / 鼻竇炎</span></div>
+            <div>攝護腺超：<span class="val-error">輕度肥大</span>｜腹超/頸動脈/骨密：<span class="val-success">正常</span></div>
           </div>
           <div class="imaging-card">
             <div class="imaging-year">112.05.24</div>
@@ -1325,23 +1343,30 @@
 
     function renderAllCharts() {
       const c = getThemeColors();
+      const latestG = (typeof garminRecords !== "undefined" && garminRecords.length) ? garminRecords[garminRecords.length - 1] : null;
+      const bodyLabels = latestG ? [...YEARS_ALL, `Garmin ${latestG.date.slice(5)}`] : YEARS_ALL;
+      const waistData = latestG ? [85, 89, 87, 86, 98, 95, 97, null] : [85, 89, 87, 86, 98, 95, 97];
+      const weightData = latestG ? [81.8, 86.2, 83.5, 88.8, 86.7, 89.0, 93.3, latestG.weight] : [81.8, 86.2, 83.5, 88.8, 86.7, 89.0, 93.3];
+      const bmiData = latestG ? [27.49, 28.97, 28.06, 30.02, 28.80, 29.74, 30.92, calcBmi(latestG.weight)] : [27.49, 28.97, 28.06, 30.02, 28.80, 29.74, 30.92];
+      const waistLimit = bodyLabels.map(() => 90);
+      const minWAxis = Math.min(75, ...weightData.filter((v) => v != null)) - 3;
 
       // Overview Body Chart
       destroyChart("overviewBody");
       charts.overviewBody = new Chart(document.getElementById("overviewBodyChart"), {
         type: "line",
         data: {
-          labels: YEARS_ALL,
+          labels: bodyLabels,
           datasets: [
-            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 98, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 86.7, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "腰圍上限 (90)", data: [90, 90, 90, 90, 90, 90, 90], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
+            { label: "腰圍 (cm)", data: waistData, borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "體重 (kg)", data: weightData, borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "腰圍上限 (90)", data: waistLimit, borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
           ]
         },
         options: baseChartOptions(c, {
           scales: {
             x: { ticks: { color: c.muted }, grid: { color: c.grid } },
-            y: { min: 75, max: 102, ticks: { color: c.muted }, grid: { color: c.grid } }
+            y: { min: Math.floor(minWAxis), max: 102, ticks: { color: c.muted }, grid: { color: c.grid } }
           }
         })
       });
@@ -1371,18 +1396,18 @@
       charts.chartBody = new Chart(document.getElementById("chartBody"), {
         type: "line",
         data: {
-          labels: YEARS_ALL,
+          labels: bodyLabels,
           datasets: [
-            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 98, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
-            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 86.7, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
-            { label: "BMI", data: [27.49, 28.97, 28.06, 30.02, 28.80, 29.74, 30.92], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
+            { label: "腰圍 (cm)", data: waistData, borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "體重 (kg)", data: weightData, borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "BMI", data: bmiData, borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
           ]
         },
         options: baseChartOptions(c, {
           scales: {
             x: { ticks: { color: c.muted }, grid: { color: c.grid } },
-            y: { type: "linear", position: "left", min: 75, max: 102, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "kg / cm", color: c.muted } },
-            y1: { type: "linear", position: "right", min: 22, max: 33, ticks: { color: c.violet }, grid: { drawOnChartArea: false }, title: { display: true, text: "BMI", color: c.violet } }
+            y: { type: "linear", position: "left", min: Math.floor(minWAxis), max: 102, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "kg / cm", color: c.muted } },
+            y1: { type: "linear", position: "right", min: 20, max: 33, ticks: { color: c.violet }, grid: { drawOnChartArea: false }, title: { display: true, text: "BMI", color: c.violet } }
           }
         })
       });
@@ -1714,6 +1739,36 @@
       const pill = document.getElementById("garminStatusPill");
       pill.textContent = `Garmin：${latest.weight.toFixed(1)} kg (${latest.date.slice(5)})`;
       pill.className = "pill pill-btn pill-success";
+
+      // Dynamically update the Overview "優先追蹤紅字" weight item
+      const alertItem = document.getElementById("alertWeightItem");
+      const alertTitle = document.getElementById("alertWeightTitle");
+      const alertBadge = document.getElementById("alertWeightBadge");
+      const alertDesc = document.getElementById("alertWeightDesc");
+      const bodyDesc = document.getElementById("overviewBodyDesc");
+
+      if (alertItem) {
+        alertItem.className = `insight-item ${cls.status}`;
+        alertBadge.className = `pill pill-${cls.status}`;
+        if (cls.status === "success") {
+          alertTitle.textContent = "體重已達正常範圍（持續追蹤代謝）";
+          alertBadge.textContent = `已改善 (${cls.text})`;
+          alertDesc.textContent = `最新 Garmin 體重 ${latest.weight.toFixed(1)} kg（BMI ${bmi.toFixed(2)}），較 114.05 健檢 93.3 kg 已減少 ${Math.abs(diffCheckup).toFixed(1)} kg！建議下次健檢複驗腰圍與 HOMA-IR 驗收成果。`;
+        } else if (cls.status === "warning") {
+          alertTitle.textContent = "體重明顯改善中（原肥胖 → 過重）";
+          alertBadge.textContent = `改善中 (${cls.text})`;
+          alertDesc.textContent = `最新 Garmin 體重 ${latest.weight.toFixed(1)} kg（BMI ${bmi.toFixed(2)}），較 114.05 健檢 93.3 kg ${sign}${diffCheckup.toFixed(1)} kg；111.12 曾檢出體脂 30.5%、HOMA-IR 2.80，建議持續減重並於下次健檢複驗。`;
+        } else {
+          alertTitle.textContent = "體位肥胖與胰島素抗性偏高";
+          alertBadge.textContent = diffCheckup <= -1 ? `下降中 (${cls.text})` : cls.text;
+          alertDesc.textContent = `最新 Garmin 體重 ${latest.weight.toFixed(1)} kg（BMI ${bmi.toFixed(2)}，較 114.05 健檢 93.3 kg ${sign}${diffCheckup.toFixed(1)} kg）；114.05 腰圍 97 cm、111.12 HOMA-IR 2.80，建議持續減糖減重。`;
+        }
+      }
+      if (bodyDesc) {
+        bodyDesc.textContent = `已接上最新 Garmin 體重 ${latest.weight.toFixed(1)} kg（${latest.date}，較 114.05 健檢 ${sign}${diffCheckup.toFixed(1)} kg）`;
+      }
+      // Refresh Overview & Body charts to show the latest Garmin point
+      _origRenderAllCharts();
     }
 
     function renderGarminUI() {
