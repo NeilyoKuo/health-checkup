@@ -630,7 +630,7 @@
         <div>
           <div class="title-row">
             <h1>歷年健檢數據與趨勢總覽</h1>
-            <span class="pill pill-primary">民國 106 – 114 年（6 次）</span>
+            <span class="pill pill-primary">民國 106 – 114 年（7 次）</span>
             <span class="pill">最新健檢：114.05.15</span>
             <button id="garminStatusPill" class="pill pill-btn" type="button" title="前往 Garmin 體重即時追蹤">Garmin：未連線</button>
             <span class="pill">已去識別化</span>
@@ -1017,6 +1017,7 @@
             <button class="chip-btn" data-cat="cbc" data-active="false" type="button">一般血液</button>
             <button class="chip-btn" data-cat="hearing" data-active="false" type="button">聽力檢查</button>
             <button class="chip-btn" data-cat="imaging" data-active="false" type="button">影像與尿液</button>
+            <button class="chip-btn" data-cat="advanced" data-active="false" type="button">進階專項 (111.12)</button>
           </div>
           <label class="toggle-label">
             <input type="checkbox" id="abnormalOnlyToggle" />
@@ -1035,6 +1036,7 @@
                 <th>107.05</th>
                 <th>108.05</th>
                 <th>110.09</th>
+                <th>111.12</th>
                 <th>112.05</th>
                 <th>114.05</th>
                 <th style="text-align:left;">趨勢摘要</th>
@@ -1094,15 +1096,15 @@
     </section>
 
     <footer class="footer-note">
-      資料來源：個人歷年健檢紀錄（106.05.24、107.05.10、108.05.22、110.09.17、112.05.24、114.05.15）｜已完全去識別化並設定搜尋引擎不收錄（noindex）<br />
+      資料來源：個人歷年健檢紀錄（106.05.24、107.05.10、108.05.22、110.09.17、111.12.09、112.05.24、114.05.15）｜已完全去識別化並設定搜尋引擎不收錄（noindex）<br />
       本儀表板僅供個人健康數據視覺化與趨勢整理，不能替代專業醫療診斷與醫師建議。
     </footer>
   </div>
 
   <script>
     // ---------- Data ----------
-    const YEARS_ALL = ["106年", "107年", "108年", "110年", "112年", "114年"];
-    const YEARS_BLOOD = ["106年", "108年", "110年", "112年", "114年"];
+    const YEARS_ALL = ["106.05", "107.05", "108.05", "110.09", "111.12", "112.05", "114.05"];
+    const YEARS_BLOOD = ["106.05", "108.05", "110.09", "111.12", "112.05", "114.05"];
 
     const HEARING_DATA = {
       "114": {
@@ -1127,85 +1129,106 @@
       }
     };
 
-    // Table dataset: values align with [106, 107, 108, 110, 112, 114]
-    // Each cell can be string or { v: "...", s: "error" | "warning" | "success" }
+    // Table dataset: values align with [106.05, 107.05, 108.05, 110.09, 111.12, 112.05, 114.05]
     const TABLE_SECTIONS = [
       {
         cat: "general",
         label: "一、一般檢查（體位、血壓、視力與眼壓）",
         rows: [
-          { name: "身高", unit: "cm", ref: "—", vals: ["172.5", "172.5", "172.5", "172.0", "173.0", "173.7"], trend: "穩定", flag: false },
-          { name: "體重", unit: "kg", ref: "—", vals: ["81.8", "86.2", "83.5", "88.8", "89.0", { v: "93.3", s: "error" }], trend: "⬆️ 8年增加 11.5 kg（歷年新高）", flag: true },
-          { name: "BMI 身體質量指數", unit: "—", ref: "18.5 ~ 24.0", vals: [{ v: "27.49", s: "error" }, { v: "28.97", s: "error" }, { v: "28.06", s: "error" }, { v: "30.02", s: "error" }, { v: "29.74", s: "error" }, { v: "30.92", s: "error" }], trend: "⬆️ 歷年皆紅字，達肥胖程度", flag: true },
-          { name: "腰圍", unit: "cm", ref: "≤ 90", vals: ["85", "89", "87", "86", { v: "95", s: "error" }, { v: "97", s: "error" }], trend: "⬆️ 112年起超標，8年 +12 cm", flag: true },
-          { name: "收縮壓", unit: "mmHg", ref: "90 ~ 140", vals: ["125", "135", "119", "131", "129", { v: "136", s: "warning" }], trend: "⬆️ 歷年新高，逼近 140 上限", flag: true },
-          { name: "舒張壓", unit: "mmHg", ref: "60 ~ 90", vals: ["83", "76", "81", "83", "84", { v: "86", s: "warning" }], trend: "⬆️ 逐年緩升，逼近 90 上限", flag: true },
-          { name: "矯正視力（左 / 右）", unit: "—", ref: "≥ 0.5", vals: ["0.5 / 0.5", "1.2 / 1.5", "1.2 / 1.5", "1.5 / 1.5", "1.5 / 1.2", "1.5 / 1.5"], trend: "正常穩定", flag: false },
-          { name: "眼壓（左 / 右）", unit: "mmHg", ref: "0 ~ 20", vals: ["—", "—", "—", "—", "—", { v: "18 / 19", s: "warning" }], trend: "⚠️ 接近正常上限 20", flag: true },
-          { name: "既往病歷註記", unit: "—", ref: "正常", vals: ["正常", "正常", "正常", "正常", { v: "高血脂、攝護腺肥大", s: "error" }, "正常"], trend: "112年曾註記慢性病史", flag: true }
+          { name: "身高", unit: "cm", ref: "—", vals: ["172.5", "172.5", "172.5", "172.0", "173.5", "173.0", "173.7"], trend: "穩定", flag: false },
+          { name: "體重", unit: "kg", ref: "—", vals: ["81.8", "86.2", "83.5", "88.8", "86.7", "89.0", { v: "93.3", s: "error" }], trend: "⬆️ 8年增加 11.5 kg（歷年新高）", flag: true },
+          { name: "BMI 身體質量指數", unit: "—", ref: "18.5 ~ 24.0", vals: [{ v: "27.49", s: "error" }, { v: "28.97", s: "error" }, { v: "28.06", s: "error" }, { v: "30.02", s: "error" }, { v: "28.80", s: "error" }, { v: "29.74", s: "error" }, { v: "30.92", s: "error" }], trend: "⬆️ 歷年皆紅字，達肥胖程度", flag: true },
+          { name: "腰圍", unit: "cm", ref: "≤ 90", vals: ["85", "89", "87", "86", { v: "98", s: "error" }, { v: "95", s: "error" }, { v: "97", s: "error" }], trend: "⬆️ 111.12起持續超標（95–98 cm）", flag: true },
+          { name: "收縮壓", unit: "mmHg", ref: "90 ~ 140", vals: ["125", "135", "119", "131", "123", "129", { v: "136", s: "warning" }], trend: "⬆️ 114年創歷年新高，逼近 140", flag: true },
+          { name: "舒張壓", unit: "mmHg", ref: "60 ~ 90", vals: ["83", "76", "81", "83", "83", "84", { v: "86", s: "warning" }], trend: "⬆️ 逐年緩升，逼近 90 上限", flag: true },
+          { name: "矯正視力（左 / 右）", unit: "—", ref: "≥ 0.5", vals: ["0.5 / 0.5", "1.2 / 1.5", "1.2 / 1.5", "1.5 / 1.5", "1.2 / 1.2", "1.5 / 1.2", "1.5 / 1.5"], trend: "正常穩定", flag: false },
+          { name: "眼壓（左 / 右）", unit: "mmHg", ref: "0 ~ 20", vals: ["—", "—", "—", "—", "18.3 / 17.5", "—", { v: "18 / 19", s: "warning" }], trend: "⚠️ 長期維持在正常偏高段", flag: true },
+          { name: "既往病歷註記", unit: "—", ref: "正常", vals: ["正常", "正常", "正常", "正常", "無（家族史：食道癌/乳癌）", { v: "高血脂、攝護腺肥大", s: "error" }, "正常"], trend: "留意家族史與慢性病追蹤", flag: true }
         ]
       },
       {
         cat: "biochem",
         label: "二、生化血液（血脂、血糖、肝腎功能與電解質）",
         rows: [
-          { name: "總膽固醇", unit: "mg/dl", ref: "≤ 200", vals: ["178", "—", { v: "198", s: "warning" }, { v: "211", s: "error" }, "142", { v: "125", s: "success" }], trend: "⬇️ 顯著改善，創歷年最低", flag: true },
-          { name: "三酸甘油脂 (TG)", unit: "mg/dl", ref: "≤ 150", vals: ["127", "—", "92", "105", "122", { v: "82", s: "success" }], trend: "⬇️ 改善良好，創歷年最低", flag: false },
-          { name: "高密度膽固醇 (HDL)", unit: "mg/dl", ref: "≥ 40", vals: ["51", "—", "52", "47.6", "46", "47"], trend: "正常穩定（可透過運動提升）", flag: false },
-          { name: "低密度膽固醇 (LDL)", unit: "mg/dl", ref: "≤ 130", vals: ["97", "—", "109", { v: "134.0", s: "error" }, "78", { v: "69", s: "success" }], trend: "⬇️ 較 110 年大幅下降 48.5%", flag: true },
-          { name: "飯前血糖", unit: "mg/dL", ref: "70 ~ 99", vals: ["79", "—", "80", "80", "83", { v: "85", s: "warning" }], trend: "↗️ 正常但呈穩定緩步微升", flag: true },
-          { name: "GOT (AST)", unit: "IU/L", ref: "11 ~ 34", vals: ["19", "—", "21", "24", "19", "24"], trend: "正常穩定", flag: false },
-          { name: "GPT (ALT)", unit: "IU/L", ref: "≤ 45", vals: ["14", "—", "14", "23", "20", "20"], trend: "正常穩定", flag: false },
-          { name: "r-GT (GGT)", unit: "IU/L", ref: "≤ 55", vals: ["—", "—", "—", "—", "—", "19"], trend: "正常", flag: false },
-          { name: "尿素氮 (BUN)", unit: "mg/dl", ref: "8.4 ~ 25.7", vals: ["—", "—", "—", "—", "—", "18.5"], trend: "正常", flag: false },
-          { name: "肌酸酐 (Creatinine)", unit: "mg/dl", ref: "0.6 ~ 1.2", vals: ["1.1", "—", "1.1", "0.95", { v: "1.17", s: "warning" }, "0.95"], trend: "112年接近上限，114年已回穩", flag: true },
-          { name: "腎絲球過濾率 (eGFR)", unit: "—", ref: "≥ 60", vals: ["82.5", "—", "81.4", "89.7", { v: "69.8", s: "warning" }, { v: "87.8", s: "success" }], trend: "112年一度偏低，114年明顯回升", flag: true },
-          { name: "尿酸 (Uric-Acid)", unit: "mg/dl", ref: "3.3 ~ 7.7", vals: ["6.2", "—", "5.3", "6.6", "6.7", "6.4"], trend: "正常（偏中高段，維持多喝水）", flag: false },
-          { name: "血中鈉 / 鉀 / 氯", unit: "mmol/l", ref: "正常區間", vals: ["140/4.0/102", "—", "139/4.2/101", "136/4.0/99", "142/4.2/101", "140/4.4/100"], trend: "電解質歷年均正常", flag: false }
+          { name: "總膽固醇", unit: "mg/dl", ref: "≤ 200", vals: ["178", "—", { v: "198", s: "warning" }, { v: "211", s: "error" }, { v: "198", s: "warning" }, "142", { v: "125", s: "success" }], trend: "⬇️ 112年起顯著改善，創歷年最低", flag: true },
+          { name: "三酸甘油脂 (TG)", unit: "mg/dl", ref: "≤ 150", vals: ["127", "—", "92", "105", { v: "166", s: "error" }, "122", { v: "82", s: "success" }], trend: "⬇️ 111.12曾紅字，114年降至最低", flag: true },
+          { name: "高密度膽固醇 (HDL)", unit: "mg/dl", ref: "≥ 40", vals: ["51", "—", "52", "47.6", "51", "46", "47"], trend: "正常穩定（可透過運動提升）", flag: false },
+          { name: "低密度膽固醇 (LDL)", unit: "mg/dl", ref: "≤ 130", vals: ["97", "—", "109", { v: "134.0", s: "error" }, "124", "78", { v: "69", s: "success" }], trend: "⬇️ 較 110 年大幅下降 48.5%", flag: true },
+          { name: "飯前血糖", unit: "mg/dL", ref: "70 ~ 99", vals: ["79", "—", "80", "80", { v: "90", s: "warning" }, "83", { v: "85", s: "warning" }], trend: "↗️ 正常但呈緩步墊高（111.12曾達90）", flag: true },
+          { name: "GOT (AST)", unit: "IU/L", ref: "11 ~ 34", vals: ["19", "—", "21", "24", "22", "19", "24"], trend: "正常穩定", flag: false },
+          { name: "GPT (ALT)", unit: "IU/L", ref: "≤ 45", vals: ["14", "—", "14", "23", "37", "20", "20"], trend: "111.12略高(37)，近期穩定正常", flag: false },
+          { name: "r-GT (GGT)", unit: "IU/L", ref: "≤ 55", vals: ["—", "—", "—", "—", "22", "—", "19"], trend: "正常穩定", flag: false },
+          { name: "尿素氮 (BUN)", unit: "mg/dl", ref: "8.4 ~ 25.7", vals: ["—", "—", "—", "—", "17.7", "—", "18.5"], trend: "正常穩定", flag: false },
+          { name: "肌酸酐 (Creatinine)", unit: "mg/dl", ref: "0.6 ~ 1.2", vals: ["1.1", "—", "1.1", "0.95", "0.88", { v: "1.17", s: "warning" }, "0.95"], trend: "112年接近上限，114年已回穩", flag: true },
+          { name: "腎絲球過濾率 (eGFR)", unit: "—", ref: "≥ 60", vals: ["82.5", "—", "81.4", "89.7", "103", { v: "69.8", s: "warning" }, { v: "87.8", s: "success" }], trend: "112年一度偏低，114年明顯回升", flag: true },
+          { name: "尿酸 (Uric-Acid)", unit: "mg/dl", ref: "3.3 ~ 7.7", vals: ["6.2", "—", "5.3", "6.6", { v: "6.9", s: "warning" }, "6.7", "6.4"], trend: "正常偏高段（維持多喝水）", flag: false },
+          { name: "血中鈉 / 鉀 / 氯", unit: "mmol/l", ref: "正常區間", vals: ["140/4.0/102", "—", "139/4.2/101", "136/4.0/99", "141/3.9/103", "142/4.2/101", "140/4.4/100"], trend: "電解質歷年均正常", flag: false }
         ]
       },
       {
         cat: "cbc",
         label: "三、一般血液檢查（CBC）",
         rows: [
-          { name: "血色素 (Hb)", unit: "g/dl", ref: "13.1 ~ 17.9", vals: ["15.2", "—", "15.0", "14.8", "15.4", "15.4"], trend: "正常穩定", flag: false },
-          { name: "紅血球容積 (Hct)", unit: "%", ref: "39.9 ~ 54.5", vals: ["47.3", "—", "44.9", "44.0", "46.2", "47.7"], trend: "正常穩定", flag: false },
-          { name: "紅血球 (RBC)", unit: "10⁶/ul", ref: "4.16 ~ 6.05", vals: ["5.45", "—", "5.22", "5.12", "5.33", "5.43"], trend: "正常穩定", flag: false },
-          { name: "白血球 (WBC)", unit: "10³/ul", ref: "3.92 ~ 9.24", vals: ["6.53", "—", "5.83", "5.41", "5.57", "5.93"], trend: "正常穩定", flag: false },
-          { name: "血小板 (Platelet)", unit: "10³/ul", ref: "171 ~ 400", vals: ["331", "—", "298", "306", "281", "323"], trend: "正常穩定", flag: false },
-          { name: "嗜中性球 / 淋巴球", unit: "%", ref: "正常區間", vals: ["52.6 / 37.1", "—", "—", "45.1 / 48.4", "45.9 / 48.5", "45.6 / 48.2"], trend: "正常穩定", flag: false }
+          { name: "血色素 (Hb)", unit: "g/dl", ref: "13.1 ~ 17.9", vals: ["15.2", "—", "15.0", "14.8", "14.8", "15.4", "15.4"], trend: "正常穩定", flag: false },
+          { name: "紅血球容積 (Hct)", unit: "%", ref: "39.9 ~ 54.5", vals: ["47.3", "—", "44.9", "44.0", "43.7", "46.2", "47.7"], trend: "正常穩定", flag: false },
+          { name: "紅血球 (RBC)", unit: "10⁶/ul", ref: "4.16 ~ 6.05", vals: ["5.45", "—", "5.22", "5.12", "5.15", "5.33", "5.43"], trend: "正常穩定", flag: false },
+          { name: "白血球 (WBC)", unit: "10³/ul", ref: "3.92 ~ 9.24", vals: ["6.53", "—", "5.83", "5.41", "4.01", "5.57", "5.93"], trend: "正常穩定", flag: false },
+          { name: "血小板 (Platelet)", unit: "10³/ul", ref: "171 ~ 400", vals: ["331", "—", "298", "306", "291", "281", "323"], trend: "正常穩定", flag: false },
+          { name: "嗜中性球 / 淋巴球", unit: "%", ref: "正常區間", vals: ["52.6 / 37.1", "—", "—", "45.1 / 48.4", "58.9 / 35.2", "45.9 / 48.5", "45.6 / 48.2"], trend: "正常穩定", flag: false }
         ]
       },
       {
         cat: "hearing",
         label: "四、純音聽力檢查（左耳 / 右耳，正常 ≤ 25 dB）",
         rows: [
-          { name: "500 Hz – 3k Hz", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "10–15 / 15–20", "10–20 / 15–20", "10 / 10–15"], trend: "中低頻均正常", flag: false },
-          { name: "4k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "10 / 25", "15 / 15", "20 / 15"], trend: "正常", flag: false },
-          { name: "6k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "15 / 25", "20 / 20", { v: "40 / 20", s: "error" }], trend: "⚠️ 114年左耳顯著惡化", flag: true },
-          { name: "8k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "—", "—", "—", { v: "45 / 15", s: "error" }], trend: "⚠️ 114年左耳高頻受損", flag: true }
+          { name: "500 Hz – 3k Hz", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "10–15 / 15–20", "正常", "10–20 / 15–20", "10 / 10–15"], trend: "中低頻均正常", flag: false },
+          { name: "4k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "10 / 25", "正常", "15 / 15", "20 / 15"], trend: "正常", flag: false },
+          { name: "6k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "15 / 25", "正常", "20 / 20", { v: "40 / 20", s: "error" }], trend: "⚠️ 114年左耳顯著惡化", flag: true },
+          { name: "8k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "—", "—", "—", "—", { v: "45 / 15", s: "error" }], trend: "⚠️ 114年左耳高頻受損", flag: true }
         ]
       },
       {
         cat: "imaging",
         label: "五、胸腹腔影像、心肺功能與尿液糞便",
         rows: [
-          { name: "胸部 X 光（正/側面）", unit: "—", ref: "正常", vals: ["—", "—", "正常", "正常", { v: "兩側結節陰影", s: "error" }, { v: "左上肺小結節", s: "error" }], trend: "🔴 連續 2 次異常，務必追蹤", flag: true },
-          { name: "腹部超音波", unit: "—", ref: "正常", vals: ["—", "—", "正常", { v: "輕度脂肪肝", s: "error" }, { v: "輕度脂肪肝", s: "error" }, { v: "正常", s: "success" }], trend: "🟢 114年已回復正常", flag: true },
-          { name: "心電圖", unit: "—", ref: "正常", vals: ["—", "—", "正常", "正常", "正常", "正常"], trend: "歷年皆正常", flag: false },
-          { name: "肺功能 (FVC)", unit: "ml", ref: "正常", vals: ["—", "3980 (正常)", "4270 (正常)", "—", "3740 (正常)", "4160 (正常)"], trend: "歷年皆正常", flag: false },
-          { name: "尿液與糞便潛血", unit: "—", ref: "陰性 (-)", vals: ["—", "—", "全陰性", "全陰性", "全陰性", "全陰性"], trend: "歷年皆正常", flag: false }
+          { name: "胸部 X 光（正/側面）", unit: "—", ref: "正常", vals: ["—", "—", "正常", "正常", "正常", { v: "兩側結節陰影", s: "error" }, { v: "左上肺小結節", s: "error" }], trend: "🔴 112、114年連兩次異常", flag: true },
+          { name: "腹部超音波", unit: "—", ref: "正常", vals: ["—", "—", "正常", { v: "輕度脂肪肝", s: "error" }, "正常", { v: "輕度脂肪肝", s: "error" }, { v: "正常", s: "success" }], trend: "🟢 114年已回復正常", flag: true },
+          { name: "心電圖", unit: "—", ref: "正常", vals: ["—", "—", "正常", "正常", "正常", "正常", "正常"], trend: "歷年皆正常", flag: false },
+          { name: "肺功能 (FVC)", unit: "ml", ref: "正常", vals: ["—", "3980 (正常)", "4270 (正常)", "—", "—", "3740 (正常)", "4160 (正常)"], trend: "歷年皆正常", flag: false },
+          { name: "尿液檢查", unit: "—", ref: "陰性 (-)", vals: ["—", "—", "全陰性", "全陰性", { v: "微混濁/菌1+/結晶1+", s: "warning" }, "全陰性", "全陰性"], trend: "111.12輕微結晶，近期均正常", flag: true },
+          { name: "糞便潛血", unit: "—", ref: "陰性 (-)", vals: ["—", "—", "陰性", "陰性", "陰性 (<50)", "陰性", "陰性"], trend: "歷年皆陰性", flag: false }
+        ]
+      },
+      {
+        cat: "advanced",
+        label: "六、進階專項與高階影像（111.12.09 全套健檢）",
+        rows: [
+          { name: "體脂肪率 (男性)", unit: "%", ref: "15 ~ 20", vals: ["—", "—", "—", "—", { v: "30.5", s: "error" }, "—", "—"], trend: "🔴 明顯偏高，為心血管風險因子", flag: true },
+          { name: "糖化血色素 (HbA1c)", unit: "%", ref: "< 5.7", vals: ["—", "—", "—", "—", { v: "5.5", s: "warning" }, "—", "—"], trend: "⚠️ 正常但接近 5.7% 臨界值", flag: true },
+          { name: "胰島素 / 抗性 (HOMA-IR)", unit: "—", ref: "0.5 ~ 1.4", vals: ["—", "—", "—", "—", { v: "12.61 / 2.80", s: "error" }, "—", "—"], trend: "🔴 胰島素抗性偏高，建議減糖減重", flag: true },
+          { name: "心血管發炎 (Homocysteine / hs-CRP)", unit: "—", ref: "≤16.2 / <3", vals: ["—", "—", "—", "—", "13.21 / 2.19", "—", "—"], trend: "正常（十年心血管風險 3%）", flag: false },
+          { name: "B/C 型肝炎（抗原 / 抗體）", unit: "—", ref: "Anti-HBs陽性佳", vals: ["—", "—", "—", "—", { v: "HBsAg(-) / Anti-HBs(-)", s: "warning" }, "—", "—"], trend: "⚠️ 無 B 肝保護抗體，可評估疫苗", flag: true },
+          { name: "甲狀腺 (Free T4 / TSH)", unit: "—", ref: "正常區間", vals: ["—", "—", "—", "—", "1.00 / 2.05", "—", "—"], trend: "正常", flag: false },
+          { name: "攝護腺特異抗原 (PSA)", unit: "ng/mL", ref: "< 4", vals: ["—", "—", "—", "—", { v: "1.212", s: "success" }, "—", "—"], trend: "正常（配合攝護腺超音波追蹤）", flag: false },
+          { name: "其餘 5 項腫瘤標記 (AFP/CEA/CA199/SCC/BHCG)", unit: "—", ref: "陰性/正常", vals: ["—", "—", "—", "—", { v: "全數正常", s: "success" }, "—", "—"], trend: "AFP<2、CEA 2.23、CA-199 16.78", flag: false },
+          { name: "骨質密度 DXA (腰椎/股骨 Z值)", unit: "Z-score", ref: "> -2.0", vals: ["—", "—", "—", "—", { v: "1.3 / 1.0", s: "success" }, "—", "—"], trend: "骨密度優良", flag: false },
+          { name: "頸動脈內皮厚度超音波", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "雙側無異常增厚", s: "success" }, "—", "—"], trend: "正常", flag: false },
+          { name: "攝護腺超音波", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "攝護腺輕度肥大", s: "error" }, "—", "—"], trend: "🔴 建議定期追蹤與飲食控制", flag: true },
+          { name: "128切低劑量肺部 CT (LDCT)", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "無結節；左肺下葉輕微擴張不全", s: "error" }, "—", "—"], trend: "🔴 建議與近期 X 光比對追蹤", flag: true },
+          { name: "1.5T 腦部核磁共振 (MRI)", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "右側脈絡膜囊腫 1.2cm / 副鼻竇炎", s: "error" }, "—", "—"], trend: "🔴 建議神外與耳鼻喉科追蹤", flag: true }
         ]
       }
     ];
 
     const CHECKLIST_ITEMS = [
-      { id: "cxr", priority: "error", badge: "最優先", title: "安排胸腔科門診追蹤胸部 X 光異常", desc: "攜帶 112 與 114 年胸部 X 光影像比對，評估是否進行低劑量肺部電腦斷層（LDCT）。" },
+      { id: "cxr", priority: "error", badge: "最優先", title: "安排胸腔科門診比對 111.12 LDCT 與 112/114 胸部 X 光", desc: "111.12 LDCT 無結節（僅左下肺輕微擴張不全），但 112、114 年 X 光皆出現結節陰影，建議胸腔科比對並評估再次 LDCT。" },
+      { id: "mri", priority: "error", badge: "神外/ENT", title: "追蹤 111.12 腦部 MRI 發現（右側脈絡膜囊腫 1.2 cm／副鼻竇炎）", desc: "脈絡膜囊腫多為良性發育性假性囊腫，建議神經外科定期追蹤；雙側上頷竇囊腫／左側副鼻竇炎可於耳鼻喉科一併診察。" },
       { id: "ent", priority: "error", badge: "建議預約", title: "耳鼻喉科純音聽力複檢與落實噪音防護", desc: "114 年左耳 6k/8k Hz 達 40–45 dB，作業現場確實配戴耳塞／耳罩，避免聽力持續下降。" },
-      { id: "bp", priority: "warning", badge: "日常追蹤", title: "建立居家「722」血壓量測紀錄", desc: "目前 136/86 mmHg 逼近臨界值；連續 7 天、早晚 2 次、每次量 2 遍取平均，供醫師評估。" },
-      { id: "weight", priority: "error", badge: "長期目標", title: "設定階段性減重與降腰圍目標", desc: "目標先將腰圍從 97 cm 降至 90 cm 以下、體重每週穩健減少約 0.5 kg，可同步改善血壓與血糖。" },
-      { id: "eye", priority: "warning", badge: "定期檢查", title: "眼科追蹤眼壓與眼底攝影", desc: "114 年左/右眼壓 18/19 mmHg 接近上限 20，建議年度追蹤。" },
-      { id: "next", priority: "primary", badge: "下次健檢", title: "比對健檢方案，優先納入 LDCT、HbA1c 與 PSA", desc: "挑選下一次健檢套組與自費加選時，將肺部、血糖與攝護腺項目列為首選。" }
+      { id: "weight", priority: "error", badge: "代謝核心", title: "減糖減重以改善體脂（30.5%）與胰島素抗性（HOMA-IR 2.80）", desc: "目標先將腰圍從 97 cm 降至 90 cm 以下，同步降低糖尿病、高血壓風險。" },
+      { id: "bp", priority: "warning", badge: "日常追蹤", title: "建立居家「722」血壓量測紀錄", desc: "114 年 136/86 mmHg 逼近臨界值；連續 7 天、早晚 2 次、每次量 2 遍取平均，供醫師評估。" },
+      { id: "hbv", priority: "warning", badge: "疫苗評估", title: "家醫科評估補打 B 型肝炎疫苗", desc: "111.12 檢查顯示 B 肝表面抗原與抗體皆陰性，可諮詢醫師是否追加三劑 B 肝疫苗。" },
+      { id: "eye", priority: "warning", badge: "定期檢查", title: "眼科追蹤眼壓與眼底攝影", desc: "111.12（18.3/17.5）與 114.05（18/19 mmHg）均偏高段，建議年度追蹤。" },
+      { id: "next", priority: "primary", badge: "下次健檢", title: "下次健檢優先納入 LDCT、HbA1c/HOMA-IR、PSA 與胃鏡", desc: "考量 111.12 進階報告與家族史（食道癌／乳癌），挑選套組時優先評估肺部、血糖代謝、攝護腺與上消化道內視鏡。" }
     ];
 
     // ---------- Theme Handling ----------
@@ -1310,9 +1333,9 @@
         data: {
           labels: YEARS_ALL,
           datasets: [
-            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "腰圍上限 (90)", data: [90, 90, 90, 90, 90, 90], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
+            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 98, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 86.7, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "腰圍上限 (90)", data: [90, 90, 90, 90, 90, 90, 90], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
           ]
         },
         options: baseChartOptions(c, {
@@ -1330,9 +1353,9 @@
         data: {
           labels: YEARS_BLOOD,
           datasets: [
-            { label: "總膽固醇", data: [178, 198, 211, 142, 125], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "LDL 壞膽固醇", data: [97, 109, 134, 78, 69], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "三酸甘油脂 TG", data: [127, 92, 105, 122, 82], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2 }
+            { label: "總膽固醇", data: [178, 198, 211, 198, 142, 125], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "LDL 壞膽固醇", data: [97, 109, 134, 124, 78, 69], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "三酸甘油脂 TG", data: [127, 92, 105, 166, 122, 82], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2 }
           ]
         },
         options: baseChartOptions(c, {
@@ -1350,9 +1373,9 @@
         data: {
           labels: YEARS_ALL,
           datasets: [
-            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
-            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
-            { label: "BMI", data: [27.49, 28.97, 28.06, 30.02, 29.74, 30.92], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
+            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 98, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 86.7, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "BMI", data: [27.49, 28.97, 28.06, 30.02, 28.80, 29.74, 30.92], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
           ]
         },
         options: baseChartOptions(c, {
@@ -1371,10 +1394,10 @@
         data: {
           labels: YEARS_ALL,
           datasets: [
-            { label: "收縮壓 (mmHg)", data: [125, 135, 119, 131, 129, 136], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "舒張壓 (mmHg)", data: [83, 76, 81, 83, 84, 86], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "收縮壓上限 (140)", data: [140, 140, 140, 140, 140, 140], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 },
-            { label: "舒張壓上限 (90)", data: [90, 90, 90, 90, 90, 90], borderColor: c.subtle, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.2 }
+            { label: "收縮壓 (mmHg)", data: [125, 135, 119, 131, 123, 129, 136], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "舒張壓 (mmHg)", data: [83, 76, 81, 83, 83, 84, 86], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "收縮壓上限 (140)", data: [140, 140, 140, 140, 140, 140, 140], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 },
+            { label: "舒張壓上限 (90)", data: [90, 90, 90, 90, 90, 90, 90], borderColor: c.subtle, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.2 }
           ]
         },
         options: baseChartOptions(c, {
@@ -1392,10 +1415,10 @@
         data: {
           labels: YEARS_BLOOD,
           datasets: [
-            { label: "總膽固醇 (≤200)", data: [178, 198, 211, 142, 125], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "LDL (≤130)", data: [97, 109, 134, 78, 69], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
-            { label: "TG (≤150)", data: [127, 92, 105, 122, 82], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2 },
-            { label: "HDL (≥40)", data: [51, 52, 47.6, 46, 47], borderColor: c.success, backgroundColor: c.success, tension: 0.25, pointRadius: 4, borderWidth: 2 }
+            { label: "總膽固醇 (≤200)", data: [178, 198, 211, 198, 142, 125], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "LDL (≤130)", data: [97, 109, 134, 124, 78, 69], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "TG (≤150)", data: [127, 92, 105, 166, 122, 82], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2 },
+            { label: "HDL (≥40)", data: [51, 52, 47.6, 51, 46, 47], borderColor: c.success, backgroundColor: c.success, tension: 0.25, pointRadius: 4, borderWidth: 2 }
           ]
         },
         options: baseChartOptions(c, {
@@ -1413,15 +1436,15 @@
         data: {
           labels: YEARS_BLOOD,
           datasets: [
-            { label: "飯前血糖 (mg/dL)", data: [79, 80, 80, 83, 85], borderColor: c.warning, backgroundColor: c.warning, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
-            { label: "eGFR 腎絲球過濾率", data: [82.5, 81.4, 89.7, 69.8, 87.8], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
-            { label: "尿酸 (mg/dl)", data: [6.2, 5.3, 6.6, 6.7, 6.4], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
+            { label: "飯前血糖 (mg/dL)", data: [79, 80, 80, 90, 83, 85], borderColor: c.warning, backgroundColor: c.warning, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "eGFR 腎絲球過濾率", data: [82.5, 81.4, 89.7, 103, 69.8, 87.8], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "尿酸 (mg/dl)", data: [6.2, 5.3, 6.6, 6.9, 6.7, 6.4], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
           ]
         },
         options: baseChartOptions(c, {
           scales: {
             x: { ticks: { color: c.muted }, grid: { color: c.grid } },
-            y: { type: "linear", position: "left", min: 55, max: 105, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "血糖 / eGFR", color: c.muted } },
+            y: { type: "linear", position: "left", min: 55, max: 112, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "血糖 / eGFR", color: c.muted } },
             y1: { type: "linear", position: "right", min: 4.0, max: 8.5, ticks: { color: c.violet }, grid: { drawOnChartArea: false }, title: { display: true, text: "尿酸", color: c.violet } }
           }
         })
@@ -1486,7 +1509,7 @@
         if (selectedCat !== "all" && sec.cat !== selectedCat) return;
         const rows = abnormalOnly ? sec.rows.filter((r) => r.flag) : sec.rows;
         if (rows.length === 0) return;
-        html.push(`<tr class="cat-row"><td colspan="10">${sec.label}</td></tr>`);
+        html.push(`<tr class="cat-row"><td colspan="11">${sec.label}</td></tr>`);
         rows.forEach((r) => {
           html.push(`<tr>
             <td>${r.name}</td>
@@ -1561,6 +1584,7 @@
       { date: "2018-05-10", weight: 86.2, label: "107.05 健檢" },
       { date: "2019-05-22", weight: 83.5, label: "108.05 健檢" },
       { date: "2021-09-17", weight: 88.8, label: "110.09 健檢" },
+      { date: "2022-12-09", weight: 86.7, label: "111.12 健檢" },
       { date: "2023-05-24", weight: 89.0, label: "112.05 健檢" },
       { date: "2025-05-15", weight: 93.3, label: "114.05 健檢" }
     ];
