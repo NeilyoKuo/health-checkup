@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="歷年健檢數據與趨勢總覽儀表板（民國 106–114 年，已去識別化）" />
+  <title>歷年健檢數據與趨勢總覽｜106–114 年</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.1);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --error: #dc2626;
+      --error-soft: rgba(220, 38, 38, 0.1);
+      --teal: #0d9488;
+      --violet: #7c3aed;
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #263348;
+      --foreground: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --error: #ef4444;
+      --error-soft: rgba(239, 68, 68, 0.16);
+      --teal: #2dd4bf;
+      --violet: #a78bfa;
+      --grid-line: rgba(248, 250, 252, 0.09);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 24px 24px 56px; }
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill-error { background: var(--error-soft); color: var(--error); border-color: transparent; }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+    .pill-success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 150ms, background-color 150ms;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 150ms ease;
+    }
+    .tab-btn:hover { color: var(--foreground); border-color: var(--primary); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 200ms ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-unit {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .kpi-card.status-error .kpi-value { color: var(--error); }
+    .kpi-card.status-warning .kpi-value { color: var(--warning); }
+    .kpi-card.status-success .kpi-value { color: var(--success); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 860px) {
+      .two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 860px) {
+      .three-col { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Alert / Insight Lists */
+    .insight-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .insight-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--content);
+      border-left: 3px solid var(--border);
+    }
+    .insight-item.error { border-left-color: var(--error); }
+    .insight-item.warning { border-left-color: var(--warning); }
+    .insight-item.success { border-left-color: var(--success); }
+    .insight-item-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .insight-item p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Charts */
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .chart-wrap.tall { height: 320px; }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms;
+    }
+    .chip-btn:hover { color: var(--foreground); border-color: var(--primary); }
+    .chip-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Tables */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 760px;
+    }
+    thead th {
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    thead th:first-child { text-align: left; padding-left: 14px; }
+    tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      vertical-align: middle;
+    }
+    tbody td:first-child {
+      text-align: left;
+      padding-left: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--content); }
+    .cat-row td {
+      background: var(--content);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: left !important;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+    .val-error {
+      color: var(--error);
+      font-weight: 700;
+      background: var(--error-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+      display: inline-block;
+    }
+    .val-warning {
+      color: var(--warning);
+      font-weight: 700;
+      background: var(--warning-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+      display: inline-block;
+    }
+    .val-success {
+      color: var(--success);
+      font-weight: 700;
+    }
+    .val-muted { color: var(--subtle); }
+    .trend-cell { text-align: left !important; font-size: 12.5px; color: var(--muted); white-space: normal; min-width: 150px; }
+
+    /* Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--content);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 140ms;
+    }
+    .check-item:hover { border-color: var(--primary); }
+    .check-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item.checked .check-title {
+      text-decoration: line-through;
+      color: var(--subtle);
+    }
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .check-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Timeline pills for imaging */
+    .imaging-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .imaging-card {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+    .imaging-year {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--subtle);
+      line-height: 1.7;
+    }
+  </style>
+  <script>
+    (function () {
+      const saved = localStorage.getItem("hc-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="header-top">
+        <div>
+          <div class="title-row">
+            <h1>歷年健檢數據與趨勢總覽</h1>
+            <span class="pill pill-primary">民國 106 – 114 年（6 次）</span>
+            <span class="pill">最新：114.05.15</span>
+            <span class="pill">已去識別化</span>
+          </div>
+          <p class="subtitle">
+            跨年度追蹤體位、血壓、血脂、血糖、肝腎功能、純音聽力與胸腹腔影像變化（本頁不構成醫療診斷）
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="切換深淺色主題">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">深色模式</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="儀表板分頁">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">總覽與重點警訊</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="charts">互動趨勢圖表</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="table">完整數據總表</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="actions">追蹤與健檢建議</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: Overview -->
+    <section id="tab-overview" class="tab-panel active" role="tabpanel">
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card status-error">
+          <div class="kpi-label"><span>體重 / BMI</span><span class="pill pill-error">紅字</span></div>
+          <div class="kpi-value">93.3<span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span>BMI 30.92（肥胖）</span><span>8年 +11.5 kg</span></div>
+        </div>
+        <div class="kpi-card status-error">
+          <div class="kpi-label"><span>腰圍</span><span class="pill pill-error">超標</span></div>
+          <div class="kpi-value">97<span class="kpi-unit">cm</span></div>
+          <div class="kpi-meta"><span>標準 ≤ 90 cm</span><span>8年 +12 cm</span></div>
+        </div>
+        <div class="kpi-card status-warning">
+          <div class="kpi-label"><span>血壓</span><span class="pill pill-warning">臨界</span></div>
+          <div class="kpi-value">136/86<span class="kpi-unit">mmHg</span></div>
+          <div class="kpi-meta"><span>標準 &lt; 140/90</span><span>歷年新高</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>低密度膽固醇 LDL</span><span class="pill pill-success">優良</span></div>
+          <div class="kpi-value">69<span class="kpi-unit">mg/dl</span></div>
+          <div class="kpi-meta"><span>標準 ≤ 130</span><span>較 110 年 -48.5%</span></div>
+        </div>
+        <div class="kpi-card status-warning">
+          <div class="kpi-label"><span>飯前血糖</span><span class="pill pill-warning">緩升</span></div>
+          <div class="kpi-value">85<span class="kpi-unit">mg/dL</span></div>
+          <div class="kpi-meta"><span>標準 70–99</span><span>79 → 85 緩升</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>腎絲球過濾率 eGFR</span><span class="pill pill-success">回穩</span></div>
+          <div class="kpi-value">87.8</div>
+          <div class="kpi-meta"><span>肌酸酐 0.95</span><span>較 112 年回升</span></div>
+        </div>
+      </div>
+
+      <!-- 3-Column Summary -->
+      <div class="three-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔴 優先追蹤紅字</h2>
+            <span class="pill pill-error">3 項</span>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>胸部 X 光連續 2 次異常</span><span class="pill pill-error">最優先</span></div>
+              <p>112 年疑兩側肺野結節狀陰影；114 年左上肺野小結節或重疊陰影，建議胸腔科門診追蹤並評估 LDCT。</p>
+            </li>
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>體重、BMI 與腰圍創新高</span><span class="pill pill-error">肥胖</span></div>
+              <p>體重 93.3 kg、BMI 30.92、腰圍 97 cm（超標 7 cm），較 106 年明顯上升，建議規劃減重與飲食控制。</p>
+            </li>
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>左耳高頻聽力新增紅字</span><span class="pill pill-error">新增</span></div>
+              <p>114 年左耳 6k Hz 達 40 dB、8k Hz 達 45 dB（正常 ≤ 25 dB），作業時務必配戴耳塞／耳罩並追蹤。</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🟡 臨界值與隱性趨勢</h2>
+            <span class="pill pill-warning">3 項</span>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>血壓逼近高血壓上限</span><span>136/86</span></div>
+              <p>收縮壓與舒張壓雙雙來到歷年最高點，建議養成居家 722 血壓量測習慣。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>眼壓接近正常上限</span><span>18 / 19</span></div>
+              <p>114 年首次納入眼壓，左眼 18、右眼 19 mmHg（上限 20），建議定期追蹤眼底與眼壓。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>飯前血糖穩定墊高</span><span>79 → 85</span></div>
+              <p>雖仍在正常區間，但連續 5 次呈現緩步微升，建議下次健檢加選糖化血色素（HbA1c）。</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🟢 顯著改善與維持亮點</h2>
+            <span class="pill pill-success">3 項</span>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>血脂控制達歷年最佳</span><span>LDL 69</span></div>
+              <p>總膽固醇 211 → 125、LDL 134 → 69、TG 127 → 82 mg/dl，各項血脂皆顯著改善並穩定維持。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>輕度脂肪肝回復正常</span><span>腹超正常</span></div>
+              <p>110、112 年腹部超音波皆顯示輕度脂肪肝，114 年已回復正常，肝指數（GOT/GPT/GGT）亦穩定。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>腎功能回升、尿液全正常</span><span>eGFR 87.8</span></div>
+              <p>eGFR 從 112 年的 69.8 明顯回升至 87.8（肌酸酐 0.95），尿液與糞便潛血歷年皆為陰性。</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Quick Charts Preview on Overview -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">體重與腰圍 8 年變化</h2>
+              <p class="card-desc">體重 +11.5 kg、腰圍 +12 cm（虛線為男性腰圍標準 90 cm）</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="overviewBodyChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">血脂控制成效（106–114 年）</h2>
+              <p class="card-desc">112 年起總膽固醇與 LDL 明顯回落至優良區間</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="overviewLipidChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Imaging & Chest X-Ray Timeline -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">胸腹腔影像與心肺檢查歷年演變</h2>
+            <p class="card-desc">整理歷年胸部 X 光、腹部超音波、心電圖與肺功能紀錄</p>
+          </div>
+        </div>
+        <div class="imaging-grid">
+          <div class="imaging-card">
+            <div class="imaging-year">108.05.22</div>
+            <div>胸部 X 光：<span class="val-success">正常</span></div>
+            <div>腹部超音波：<span class="val-success">正常</span></div>
+            <div>心電圖 / 肺功能：<span class="val-success">正常</span>（FVC 4270）</div>
+          </div>
+          <div class="imaging-card">
+            <div class="imaging-year">110.09.17</div>
+            <div>胸部 X 光：<span class="val-success">正常</span></div>
+            <div>腹部超音波：<span class="val-error">輕度脂肪肝</span>（胰臟干擾）</div>
+            <div>心電圖：<span class="val-success">正常</span></div>
+          </div>
+          <div class="imaging-card">
+            <div class="imaging-year">112.05.24</div>
+            <div>胸部 X 光：<span class="val-error">疑兩側肺野結節狀陰影</span></div>
+            <div>腹部超音波：<span class="val-error">輕度脂肪肝</span>（胰臟干擾）</div>
+            <div>心電圖 / 肺功能：<span class="val-success">正常</span>（FVC 3740）</div>
+          </div>
+          <div class="imaging-card">
+            <div class="imaging-year">114.05.15（最新）</div>
+            <div>胸部 X 光：<span class="val-error">左上肺野小結節／重疊陰影</span></div>
+            <div>腹部超音波：<span class="val-success">正常（已改善）</span></div>
+            <div>心電圖 / 肺功能：<span class="val-success">正常</span>（FVC 4160）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Interactive Charts -->
+    <section id="tab-charts" class="tab-panel" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. 體位指標（體重・腰圍・BMI）</h2>
+              <p class="card-desc">左軸：體重 (kg) 與腰圍 (cm)｜右軸：BMI（正常上限 24）</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartBody"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. 血壓趨勢（收縮壓・舒張壓）</h2>
+              <p class="card-desc">114 年達 136 / 86 mmHg，逼近 140 / 90 紅線</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartBP"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3. 血脂四項（總膽固醇・LDL・TG・HDL）</h2>
+              <p class="card-desc">單位：mg/dl｜112 年起大幅下降並穩定控制</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartLipids"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">4. 血糖與腎功能（飯前血糖・eGFR・尿酸）</h2>
+              <p class="card-desc">左軸：飯前血糖與 eGFR｜右軸：尿酸 (mg/dl)</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartMetabolic"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Audiogram -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">5. 純音聽力圖（Audiogram｜500 Hz – 8k Hz）</h2>
+            <p class="card-desc">數值越高代表聽力閾值越差（正常 ≤ 25 dB）；114 年左耳高頻 6k/8k 明顯下降至 40–45 dB</p>
+          </div>
+          <div class="chip-group" id="hearingYearChips">
+            <button class="chip-btn" data-year="114" data-active="true" type="button">114 年（最新）</button>
+            <button class="chip-btn" data-year="112" data-active="false" type="button">112 年</button>
+            <button class="chip-btn" data-year="110" data-active="false" type="button">110 年</button>
+            <button class="chip-btn" data-year="108" data-active="false" type="button">108 年</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="chartHearing"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Full Comparison Table -->
+    <section id="tab-table" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="table-controls">
+          <div class="chip-group" id="catChips">
+            <button class="chip-btn" data-cat="all" data-active="true" type="button">全部項目</button>
+            <button class="chip-btn" data-cat="general" data-active="false" type="button">一般檢查</button>
+            <button class="chip-btn" data-cat="biochem" data-active="false" type="button">生化血液</button>
+            <button class="chip-btn" data-cat="cbc" data-active="false" type="button">一般血液</button>
+            <button class="chip-btn" data-cat="hearing" data-active="false" type="button">聽力檢查</button>
+            <button class="chip-btn" data-cat="imaging" data-active="false" type="button">影像與尿液</button>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="abnormalOnlyToggle" />
+            <span>僅顯示異常（紅字）與臨界項目</span>
+          </label>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>檢查項目</th>
+                <th>單位</th>
+                <th>參考範圍</th>
+                <th>106.05</th>
+                <th>107.05</th>
+                <th>108.05</th>
+                <th>110.09</th>
+                <th>112.05</th>
+                <th>114.05</th>
+                <th style="text-align:left;">趨勢摘要</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Follow-up & Recommendations -->
+    <section id="tab-actions" class="tab-panel" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">個人追蹤行動清單</h2>
+              <p class="card-desc">勾選狀態將自動儲存在您的瀏覽器中</p>
+            </div>
+            <span class="pill pill-primary" id="checkProgress">0 / 6 完成</span>
+          </div>
+          <div class="checklist" id="actionChecklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">下次健檢建議加選方向</h2>
+              <p class="card-desc">依據民國 106–114 年健檢趨勢整理之重點項目</p>
+            </div>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>低劑量肺部電腦斷層（LDCT）</span><span class="pill pill-error">強烈建議</span></div>
+              <p>112、114 年連續兩次胸部 X 光皆標示肺野結節狀或重疊陰影，LDCT 可精準判別結節性質與大小。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>糖化血色素（HbA1c）</span><span class="pill pill-warning">建議納入</span></div>
+              <p>飯前血糖呈 79 → 85 緩升趨勢，加上腰圍 97 cm 與 BMI 30.92，加測 HbA1c 可掌握近 3 個月平均血糖。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>眼底檢查與眼壓追蹤</span><span class="pill pill-warning">建議納入</span></div>
+              <p>114 年左眼壓 18、右眼壓 19 mmHg 接近上限 20，搭配眼底攝影可及早排除青光眼或視網膜病變風險。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>心血管進階評估（頸動脈超音波／冠狀動脈鈣化）</span><span class="pill pill-primary">視預算</span></div>
+              <p>考量高血脂病史與目前血壓 136/86、體位風險，定期評估血管硬化程度有助預防心血管事件。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>攝護腺特異抗原（PSA）與泌尿超音波</span><span class="pill pill-primary">定期追蹤</span></div>
+              <p>112 年既往病歷曾註記攝護腺肥大，建議於年度健檢中定期追蹤 PSA 數值與排尿狀況。</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      資料來源：個人歷年健檢紀錄（106.05.24、107.05.10、108.05.22、110.09.17、112.05.24、114.05.15）｜已完全去識別化並設定搜尋引擎不收錄（noindex）<br />
+      本儀表板僅供個人健康數據視覺化與趨勢整理，不能替代專業醫療診斷與醫師建議。
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Data ----------
+    const YEARS_ALL = ["106年", "107年", "108年", "110年", "112年", "114年"];
+    const YEARS_BLOOD = ["106年", "108年", "110年", "112年", "114年"];
+
+    const HEARING_DATA = {
+      "114": {
+        labels: ["500 Hz", "1k Hz", "2k Hz", "3k Hz", "4k Hz", "6k Hz", "8k Hz"],
+        left:  [10, 10, 10, 10, 20, 40, 45],
+        right: [10, 10, 15, 10, 15, 20, 15]
+      },
+      "112": {
+        labels: ["500 Hz", "1k Hz", "2k Hz", "3k Hz", "4k Hz", "6k Hz"],
+        left:  [20, 15, 10, 15, 15, 20],
+        right: [15, 15, 20, 20, 15, 20]
+      },
+      "110": {
+        labels: ["500 Hz", "1k Hz", "2k Hz", "3k Hz", "4k Hz", "6k Hz"],
+        left:  [15, 15, 10, 10, 10, 15],
+        right: [15, 15, 20, 20, 25, 25]
+      },
+      "108": {
+        labels: ["500 Hz", "1k Hz", "2k Hz", "3k Hz", "4k Hz", "6k Hz"],
+        left:  [15, 15, 15, 15, 15, 15],
+        right: [15, 15, 15, 15, 15, 15]
+      }
+    };
+
+    // Table dataset: values align with [106, 107, 108, 110, 112, 114]
+    // Each cell can be string or { v: "...", s: "error" | "warning" | "success" }
+    const TABLE_SECTIONS = [
+      {
+        cat: "general",
+        label: "一、一般檢查（體位、血壓、視力與眼壓）",
+        rows: [
+          { name: "身高", unit: "cm", ref: "—", vals: ["172.5", "172.5", "172.5", "172.0", "173.0", "173.7"], trend: "穩定", flag: false },
+          { name: "體重", unit: "kg", ref: "—", vals: ["81.8", "86.2", "83.5", "88.8", "89.0", { v: "93.3", s: "error" }], trend: "⬆️ 8年增加 11.5 kg（歷年新高）", flag: true },
+          { name: "BMI 身體質量指數", unit: "—", ref: "18.5 ~ 24.0", vals: [{ v: "27.49", s: "error" }, { v: "28.97", s: "error" }, { v: "28.06", s: "error" }, { v: "30.02", s: "error" }, { v: "29.74", s: "error" }, { v: "30.92", s: "error" }], trend: "⬆️ 歷年皆紅字，達肥胖程度", flag: true },
+          { name: "腰圍", unit: "cm", ref: "≤ 90", vals: ["85", "89", "87", "86", { v: "95", s: "error" }, { v: "97", s: "error" }], trend: "⬆️ 112年起超標，8年 +12 cm", flag: true },
+          { name: "收縮壓", unit: "mmHg", ref: "90 ~ 140", vals: ["125", "135", "119", "131", "129", { v: "136", s: "warning" }], trend: "⬆️ 歷年新高，逼近 140 上限", flag: true },
+          { name: "舒張壓", unit: "mmHg", ref: "60 ~ 90", vals: ["83", "76", "81", "83", "84", { v: "86", s: "warning" }], trend: "⬆️ 逐年緩升，逼近 90 上限", flag: true },
+          { name: "矯正視力（左 / 右）", unit: "—", ref: "≥ 0.5", vals: ["0.5 / 0.5", "1.2 / 1.5", "1.2 / 1.5", "1.5 / 1.5", "1.5 / 1.2", "1.5 / 1.5"], trend: "正常穩定", flag: false },
+          { name: "眼壓（左 / 右）", unit: "mmHg", ref: "0 ~ 20", vals: ["—", "—", "—", "—", "—", { v: "18 / 19", s: "warning" }], trend: "⚠️ 接近正常上限 20", flag: true },
+          { name: "既往病歷註記", unit: "—", ref: "正常", vals: ["正常", "正常", "正常", "正常", { v: "高血脂、攝護腺肥大", s: "error" }, "正常"], trend: "112年曾註記慢性病史", flag: true }
+        ]
+      },
+      {
+        cat: "biochem",
+        label: "二、生化血液（血脂、血糖、肝腎功能與電解質）",
+        rows: [
+          { name: "總膽固醇", unit: "mg/dl", ref: "≤ 200", vals: ["178", "—", { v: "198", s: "warning" }, { v: "211", s: "error" }, "142", { v: "125", s: "success" }], trend: "⬇️ 顯著改善，創歷年最低", flag: true },
+          { name: "三酸甘油脂 (TG)", unit: "mg/dl", ref: "≤ 150", vals: ["127", "—", "92", "105", "122", { v: "82", s: "success" }], trend: "⬇️ 改善良好，創歷年最低", flag: false },
+          { name: "高密度膽固醇 (HDL)", unit: "mg/dl", ref: "≥ 40", vals: ["51", "—", "52", "47.6", "46", "47"], trend: "正常穩定（可透過運動提升）", flag: false },
+          { name: "低密度膽固醇 (LDL)", unit: "mg/dl", ref: "≤ 130", vals: ["97", "—", "109", { v: "134.0", s: "error" }, "78", { v: "69", s: "success" }], trend: "⬇️ 較 110 年大幅下降 48.5%", flag: true },
+          { name: "飯前血糖", unit: "mg/dL", ref: "70 ~ 99", vals: ["79", "—", "80", "80", "83", { v: "85", s: "warning" }], trend: "↗️ 正常但呈穩定緩步微升", flag: true },
+          { name: "GOT (AST)", unit: "IU/L", ref: "11 ~ 34", vals: ["19", "—", "21", "24", "19", "24"], trend: "正常穩定", flag: false },
+          { name: "GPT (ALT)", unit: "IU/L", ref: "≤ 45", vals: ["14", "—", "14", "23", "20", "20"], trend: "正常穩定", flag: false },
+          { name: "r-GT (GGT)", unit: "IU/L", ref: "≤ 55", vals: ["—", "—", "—", "—", "—", "19"], trend: "正常", flag: false },
+          { name: "尿素氮 (BUN)", unit: "mg/dl", ref: "8.4 ~ 25.7", vals: ["—", "—", "—", "—", "—", "18.5"], trend: "正常", flag: false },
+          { name: "肌酸酐 (Creatinine)", unit: "mg/dl", ref: "0.6 ~ 1.2", vals: ["1.1", "—", "1.1", "0.95", { v: "1.17", s: "warning" }, "0.95"], trend: "112年接近上限，114年已回穩", flag: true },
+          { name: "腎絲球過濾率 (eGFR)", unit: "—", ref: "≥ 60", vals: ["82.5", "—", "81.4", "89.7", { v: "69.8", s: "warning" }, { v: "87.8", s: "success" }], trend: "112年一度偏低，114年明顯回升", flag: true },
+          { name: "尿酸 (Uric-Acid)", unit: "mg/dl", ref: "3.3 ~ 7.7", vals: ["6.2", "—", "5.3", "6.6", "6.7", "6.4"], trend: "正常（偏中高段，維持多喝水）", flag: false },
+          { name: "血中鈉 / 鉀 / 氯", unit: "mmol/l", ref: "正常區間", vals: ["140/4.0/102", "—", "139/4.2/101", "136/4.0/99", "142/4.2/101", "140/4.4/100"], trend: "電解質歷年均正常", flag: false }
+        ]
+      },
+      {
+        cat: "cbc",
+        label: "三、一般血液檢查（CBC）",
+        rows: [
+          { name: "血色素 (Hb)", unit: "g/dl", ref: "13.1 ~ 17.9", vals: ["15.2", "—", "15.0", "14.8", "15.4", "15.4"], trend: "正常穩定", flag: false },
+          { name: "紅血球容積 (Hct)", unit: "%", ref: "39.9 ~ 54.5", vals: ["47.3", "—", "44.9", "44.0", "46.2", "47.7"], trend: "正常穩定", flag: false },
+          { name: "紅血球 (RBC)", unit: "10⁶/ul", ref: "4.16 ~ 6.05", vals: ["5.45", "—", "5.22", "5.12", "5.33", "5.43"], trend: "正常穩定", flag: false },
+          { name: "白血球 (WBC)", unit: "10³/ul", ref: "3.92 ~ 9.24", vals: ["6.53", "—", "5.83", "5.41", "5.57", "5.93"], trend: "正常穩定", flag: false },
+          { name: "血小板 (Platelet)", unit: "10³/ul", ref: "171 ~ 400", vals: ["331", "—", "298", "306", "281", "323"], trend: "正常穩定", flag: false },
+          { name: "嗜中性球 / 淋巴球", unit: "%", ref: "正常區間", vals: ["52.6 / 37.1", "—", "—", "45.1 / 48.4", "45.9 / 48.5", "45.6 / 48.2"], trend: "正常穩定", flag: false }
+        ]
+      },
+      {
+        cat: "hearing",
+        label: "四、純音聽力檢查（左耳 / 右耳，正常 ≤ 25 dB）",
+        rows: [
+          { name: "500 Hz – 3k Hz", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "10–15 / 15–20", "10–20 / 15–20", "10 / 10–15"], trend: "中低頻均正常", flag: false },
+          { name: "4k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "10 / 25", "15 / 15", "20 / 15"], trend: "正常", flag: false },
+          { name: "6k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "15 / 15", "15 / 25", "20 / 20", { v: "40 / 20", s: "error" }], trend: "⚠️ 114年左耳顯著惡化", flag: true },
+          { name: "8k Hz（左 / 右）", unit: "dB", ref: "≤ 25", vals: ["—", "—", "—", "—", "—", { v: "45 / 15", s: "error" }], trend: "⚠️ 114年左耳高頻受損", flag: true }
+        ]
+      },
+      {
+        cat: "imaging",
+        label: "五、胸腹腔影像、心肺功能與尿液糞便",
+        rows: [
+          { name: "胸部 X 光（正/側面）", unit: "—", ref: "正常", vals: ["—", "—", "正常", "正常", { v: "兩側結節陰影", s: "error" }, { v: "左上肺小結節", s: "error" }], trend: "🔴 連續 2 次異常，務必追蹤", flag: true },
+          { name: "腹部超音波", unit: "—", ref: "正常", vals: ["—", "—", "正常", { v: "輕度脂肪肝", s: "error" }, { v: "輕度脂肪肝", s: "error" }, { v: "正常", s: "success" }], trend: "🟢 114年已回復正常", flag: true },
+          { name: "心電圖", unit: "—", ref: "正常", vals: ["—", "—", "正常", "正常", "正常", "正常"], trend: "歷年皆正常", flag: false },
+          { name: "肺功能 (FVC)", unit: "ml", ref: "正常", vals: ["—", "3980 (正常)", "4270 (正常)", "—", "3740 (正常)", "4160 (正常)"], trend: "歷年皆正常", flag: false },
+          { name: "尿液與糞便潛血", unit: "—", ref: "陰性 (-)", vals: ["—", "—", "全陰性", "全陰性", "全陰性", "全陰性"], trend: "歷年皆正常", flag: false }
+        ]
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: "cxr", priority: "error", badge: "最優先", title: "安排胸腔科門診追蹤胸部 X 光異常", desc: "攜帶 112 與 114 年胸部 X 光影像比對，評估是否進行低劑量肺部電腦斷層（LDCT）。" },
+      { id: "ent", priority: "error", badge: "建議預約", title: "耳鼻喉科純音聽力複檢與落實噪音防護", desc: "114 年左耳 6k/8k Hz 達 40–45 dB，作業現場確實配戴耳塞／耳罩，避免聽力持續下降。" },
+      { id: "bp", priority: "warning", badge: "日常追蹤", title: "建立居家「722」血壓量測紀錄", desc: "目前 136/86 mmHg 逼近臨界值；連續 7 天、早晚 2 次、每次量 2 遍取平均，供醫師評估。" },
+      { id: "weight", priority: "error", badge: "長期目標", title: "設定階段性減重與降腰圍目標", desc: "目標先將腰圍從 97 cm 降至 90 cm 以下、體重每週穩健減少約 0.5 kg，可同步改善血壓與血糖。" },
+      { id: "eye", priority: "warning", badge: "定期檢查", title: "眼科追蹤眼壓與眼底攝影", desc: "114 年左/右眼壓 18/19 mmHg 接近上限 20，建議年度追蹤。" },
+      { id: "next", priority: "primary", badge: "下次健檢", title: "比對健檢方案，優先納入 LDCT、HbA1c 與 PSA", desc: "挑選下一次健檢套組與自費加選時，將肺部、血糖與攝護腺項目列為首選。" }
+    ];
+
+    // ---------- Theme Handling ----------
+    function getThemeColors() {
+      const style = getComputedStyle(document.documentElement);
+      const get = (v) => style.getPropertyValue(v).trim();
+      return {
+        fg: get("--foreground"),
+        muted: get("--muted"),
+        grid: get("--grid-line"),
+        primary: get("--primary"),
+        success: get("--success"),
+        warning: get("--warning"),
+        error: get("--error"),
+        teal: get("--teal"),
+        violet: get("--violet"),
+        card: get("--card"),
+        border: get("--border")
+      };
+    }
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeText").textContent = isDark ? "淺色模式" : "深色模式";
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("hc-theme", next);
+      updateThemeUI();
+      renderAllCharts();
+    });
+    updateThemeUI();
+
+    // ---------- Tabs ----------
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        tabPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+        if (target === "charts" || target === "overview") {
+          setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 30);
+        }
+      });
+    });
+
+    // ---------- Charts ----------
+    const charts = {};
+    let selectedHearingYear = "114";
+
+    function baseChartOptions(c, extra = {}) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            position: "top",
+            labels: { color: c.muted, usePointStyle: true, boxWidth: 8, padding: 14, font: { size: 12 } }
+          },
+          tooltip: {
+            backgroundColor: c.card,
+            titleColor: c.fg,
+            bodyColor: c.muted,
+            borderColor: c.border,
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 8
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: c.muted, font: { size: 12 } },
+            grid: { color: c.grid }
+          },
+          y: {
+            ticks: { color: c.muted, font: { size: 12 } },
+            grid: { color: c.grid }
+          }
+        },
+        ...extra
+      };
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) { charts[key].destroy(); charts[key] = null; }
+    }
+
+    function renderAllCharts() {
+      const c = getThemeColors();
+
+      // Overview Body Chart
+      destroyChart("overviewBody");
+      charts.overviewBody = new Chart(document.getElementById("overviewBodyChart"), {
+        type: "line",
+        data: {
+          labels: YEARS_ALL,
+          datasets: [
+            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "腰圍上限 (90)", data: [90, 90, 90, 90, 90, 90], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { min: 75, max: 102, ticks: { color: c.muted }, grid: { color: c.grid } }
+          }
+        })
+      });
+
+      // Overview Lipid Chart
+      destroyChart("overviewLipid");
+      charts.overviewLipid = new Chart(document.getElementById("overviewLipidChart"), {
+        type: "line",
+        data: {
+          labels: YEARS_BLOOD,
+          datasets: [
+            { label: "總膽固醇", data: [178, 198, 211, 142, 125], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "LDL 壞膽固醇", data: [97, 109, 134, 78, 69], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "三酸甘油脂 TG", data: [127, 92, 105, 122, 82], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2 }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { min: 40, max: 230, ticks: { color: c.muted }, grid: { color: c.grid } }
+          }
+        })
+      });
+
+      // Tab 2 - Chart 1: Body + BMI dual axis
+      destroyChart("chartBody");
+      charts.chartBody = new Chart(document.getElementById("chartBody"), {
+        type: "line",
+        data: {
+          labels: YEARS_ALL,
+          datasets: [
+            { label: "腰圍 (cm)", data: [85, 89, 87, 86, 95, 97], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "體重 (kg)", data: [81.8, 86.2, 83.5, 88.8, 89.0, 93.3], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "BMI", data: [27.49, 28.97, 28.06, 30.02, 29.74, 30.92], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { type: "linear", position: "left", min: 75, max: 102, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "kg / cm", color: c.muted } },
+            y1: { type: "linear", position: "right", min: 22, max: 33, ticks: { color: c.violet }, grid: { drawOnChartArea: false }, title: { display: true, text: "BMI", color: c.violet } }
+          }
+        })
+      });
+
+      // Tab 2 - Chart 2: Blood Pressure
+      destroyChart("chartBP");
+      charts.chartBP = new Chart(document.getElementById("chartBP"), {
+        type: "line",
+        data: {
+          labels: YEARS_ALL,
+          datasets: [
+            { label: "收縮壓 (mmHg)", data: [125, 135, 119, 131, 129, 136], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "舒張壓 (mmHg)", data: [83, 76, 81, 83, 84, 86], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "收縮壓上限 (140)", data: [140, 140, 140, 140, 140, 140], borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 },
+            { label: "舒張壓上限 (90)", data: [90, 90, 90, 90, 90, 90], borderColor: c.subtle, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.2 }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { min: 65, max: 150, ticks: { color: c.muted }, grid: { color: c.grid } }
+          }
+        })
+      });
+
+      // Tab 2 - Chart 3: Lipids
+      destroyChart("chartLipids");
+      charts.chartLipids = new Chart(document.getElementById("chartLipids"), {
+        type: "line",
+        data: {
+          labels: YEARS_BLOOD,
+          datasets: [
+            { label: "總膽固醇 (≤200)", data: [178, 198, 211, 142, 125], borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "LDL (≤130)", data: [97, 109, 134, 78, 69], borderColor: c.error, backgroundColor: c.error, tension: 0.25, pointRadius: 4, borderWidth: 2.5 },
+            { label: "TG (≤150)", data: [127, 92, 105, 122, 82], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2 },
+            { label: "HDL (≥40)", data: [51, 52, 47.6, 46, 47], borderColor: c.success, backgroundColor: c.success, tension: 0.25, pointRadius: 4, borderWidth: 2 }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { min: 30, max: 230, ticks: { color: c.muted }, grid: { color: c.grid } }
+          }
+        })
+      });
+
+      // Tab 2 - Chart 4: Glucose, eGFR & Uric Acid
+      destroyChart("chartMetabolic");
+      charts.chartMetabolic = new Chart(document.getElementById("chartMetabolic"), {
+        type: "line",
+        data: {
+          labels: YEARS_BLOOD,
+          datasets: [
+            { label: "飯前血糖 (mg/dL)", data: [79, 80, 80, 83, 85], borderColor: c.warning, backgroundColor: c.warning, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "eGFR 腎絲球過濾率", data: [82.5, 81.4, 89.7, 69.8, 87.8], borderColor: c.teal, backgroundColor: c.teal, tension: 0.25, pointRadius: 4, borderWidth: 2.5, yAxisID: "y" },
+            { label: "尿酸 (mg/dl)", data: [6.2, 5.3, 6.6, 6.7, 6.4], borderColor: c.violet, backgroundColor: c.violet, borderDash: [4, 3], tension: 0.25, pointRadius: 4, borderWidth: 2, yAxisID: "y1" }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { type: "linear", position: "left", min: 55, max: 105, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "血糖 / eGFR", color: c.muted } },
+            y1: { type: "linear", position: "right", min: 4.0, max: 8.5, ticks: { color: c.violet }, grid: { drawOnChartArea: false }, title: { display: true, text: "尿酸", color: c.violet } }
+          }
+        })
+      });
+
+      renderHearingChart();
+    }
+
+    function renderHearingChart() {
+      const c = getThemeColors();
+      const d = HEARING_DATA[selectedHearingYear];
+      destroyChart("chartHearing");
+      charts.chartHearing = new Chart(document.getElementById("chartHearing"), {
+        type: "line",
+        data: {
+          labels: d.labels,
+          datasets: [
+            { label: `左耳 (${selectedHearingYear}年)`, data: d.left, borderColor: c.error, backgroundColor: c.error, tension: 0.2, pointRadius: 5, borderWidth: 2.8 },
+            { label: `右耳 (${selectedHearingYear}年)`, data: d.right, borderColor: c.primary, backgroundColor: c.primary, tension: 0.2, pointRadius: 5, borderWidth: 2.5 },
+            { label: "正常上限 (25 dB)", data: d.labels.map(() => 25), borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.8 }
+          ]
+        },
+        options: baseChartOptions(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: {
+              reverse: true,
+              min: 0,
+              max: 55,
+              ticks: { color: c.muted, callback: (v) => `${v} dB` },
+              grid: { color: c.grid },
+              title: { display: true, text: "聽力閾值 (dB，越往下代表聽力越差)", color: c.muted }
+            }
+          }
+        })
+      });
+    }
+
+    document.querySelectorAll("#hearingYearChips .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedHearingYear = btn.dataset.year;
+        document.querySelectorAll("#hearingYearChips .chip-btn").forEach((b) => b.setAttribute("data-active", String(b === btn)));
+        renderHearingChart();
+      });
+    });
+
+    // ---------- Table Rendering ----------
+    let selectedCat = "all";
+    let abnormalOnly = false;
+
+    function formatCell(cell) {
+      if (typeof cell === "string") {
+        return cell === "—" ? `<span class="val-muted">—</span>` : cell;
+      }
+      return `<span class="val-${cell.s}">${cell.v}</span>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("dataTableBody");
+      const html = [];
+      TABLE_SECTIONS.forEach((sec) => {
+        if (selectedCat !== "all" && sec.cat !== selectedCat) return;
+        const rows = abnormalOnly ? sec.rows.filter((r) => r.flag) : sec.rows;
+        if (rows.length === 0) return;
+        html.push(`<tr class="cat-row"><td colspan="10">${sec.label}</td></tr>`);
+        rows.forEach((r) => {
+          html.push(`<tr>
+            <td>${r.name}</td>
+            <td class="val-muted">${r.unit}</td>
+            <td class="val-muted">${r.ref}</td>
+            ${r.vals.map((v) => `<td>${formatCell(v)}</td>`).join("")}
+            <td class="trend-cell">${r.trend}</td>
+          </tr>`);
+        });
+      });
+      tbody.innerHTML = html.join("");
+    }
+
+    document.querySelectorAll("#catChips .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedCat = btn.dataset.cat;
+        document.querySelectorAll("#catChips .chip-btn").forEach((b) => b.setAttribute("data-active", String(b === btn)));
+        renderTable();
+      });
+    });
+
+    document.getElementById("abnormalOnlyToggle").addEventListener("change", (e) => {
+      abnormalOnly = e.target.checked;
+      renderTable();
+    });
+
+    // ---------- Interactive Checklist ----------
+    function loadChecked() {
+      try { return JSON.parse(localStorage.getItem("hc-checklist") || "{}"); }
+      catch { return {}; }
+    }
+    function saveChecked(state) {
+      localStorage.setItem("hc-checklist", JSON.stringify(state));
+    }
+
+    function renderChecklist() {
+      const state = loadChecked();
+      const container = document.getElementById("actionChecklist");
+      const doneCount = CHECKLIST_ITEMS.filter((i) => state[i.id]).length;
+      document.getElementById("checkProgress").textContent = `${doneCount} / ${CHECKLIST_ITEMS.length} 完成`;
+
+      container.innerHTML = CHECKLIST_ITEMS.map((item) => {
+        const checked = !!state[item.id];
+        return `<label class="check-item ${checked ? "checked" : ""}">
+          <input type="checkbox" data-id="${item.id}" ${checked ? "checked" : ""} />
+          <div>
+            <div class="check-title">
+              <span>${item.title}</span>
+              <span class="pill pill-${item.priority}">${item.badge}</span>
+            </div>
+            <p class="check-desc">${item.desc}</p>
+          </div>
+        </label>`;
+      }).join("");
+
+      container.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const s = loadChecked();
+          s[cb.dataset.id] = cb.checked;
+          saveChecked(s);
+          renderChecklist();
+        });
+      });
+    }
+
+    // Init
+    renderTable();
+    renderChecklist();
+    renderAllCharts();
+  </script>
+</body>
+</html>
