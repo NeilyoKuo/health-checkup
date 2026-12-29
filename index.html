@@ -516,6 +516,103 @@
       color: var(--subtle);
       line-height: 1.7;
     }
+
+    /* Garmin Sync UI */
+    .garmin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .garmin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .settings-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--content);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .settings-box.open { display: block; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 180px 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 13px;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--content);
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-banner.error { background: var(--error-soft); color: var(--error); }
+    .status-banner.success { background: var(--success-soft); color: var(--success); }
+    .empty-garmin {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .pill-btn { cursor: pointer; }
   </style>
   <script>
     (function () {
@@ -534,11 +631,12 @@
           <div class="title-row">
             <h1>歷年健檢數據與趨勢總覽</h1>
             <span class="pill pill-primary">民國 106 – 114 年（6 次）</span>
-            <span class="pill">最新：114.05.15</span>
+            <span class="pill">最新健檢：114.05.15</span>
+            <button id="garminStatusPill" class="pill pill-btn" type="button" title="前往 Garmin 體重即時追蹤">Garmin：未連線</button>
             <span class="pill">已去識別化</span>
           </div>
           <p class="subtitle">
-            跨年度追蹤體位、血壓、血脂、血糖、肝腎功能、純音聽力與胸腹腔影像變化（本頁不構成醫療診斷）
+            跨年度追蹤體位、血壓、血脂、血糖、肝腎功能、純音聽力與胸腹腔影像，並支援 Garmin 每日體重即時同步（本頁不構成醫療診斷）
           </p>
         </div>
         <div class="header-actions">
@@ -551,6 +649,7 @@
 
       <nav class="tabs" role="tablist" aria-label="儀表板分頁">
         <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">總覽與重點警訊</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="garmin">Garmin 體重即時追蹤</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="charts">互動趨勢圖表</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="table">完整數據總表</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="actions">追蹤與健檢建議</button>
@@ -561,10 +660,10 @@
     <section id="tab-overview" class="tab-panel active" role="tabpanel">
       <!-- KPI Row -->
       <div class="kpi-grid">
-        <div class="kpi-card status-error">
-          <div class="kpi-label"><span>體重 / BMI</span><span class="pill pill-error">紅字</span></div>
-          <div class="kpi-value">93.3<span class="kpi-unit">kg</span></div>
-          <div class="kpi-meta"><span>BMI 30.92（肥胖）</span><span>8年 +11.5 kg</span></div>
+        <div class="kpi-card status-error" id="kpiWeightCard">
+          <div class="kpi-label"><span id="kpiWeightLabel">體重 / BMI</span><span class="pill pill-error" id="kpiWeightBadge">紅字</span></div>
+          <div class="kpi-value"><span id="kpiWeightVal">93.3</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span id="kpiWeightBmi">BMI 30.92（肥胖）</span><span id="kpiWeightDelta">8年 +11.5 kg</span></div>
         </div>
         <div class="kpi-card status-error">
           <div class="kpi-label"><span>腰圍</span><span class="pill pill-error">超標</span></div>
@@ -714,6 +813,133 @@
             <div>腹部超音波：<span class="val-success">正常（已改善）</span></div>
             <div>心電圖 / 肺功能：<span class="val-success">正常</span>（FVC 4160）</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Garmin Live Weight Tracking -->
+    <section id="tab-garmin" class="tab-panel" role="tabpanel">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="garmin-toolbar">
+          <div>
+            <h2 class="card-title">Garmin 每日體重即時同步（經 Intervals.icu）</h2>
+            <p class="card-desc">自動共用同網域 VeloMind 的 Intervals.icu API Key（同步 Garmin Connect 體重、體脂與靜息心率），亦支援匯入 Garmin CSV。</p>
+          </div>
+          <div class="garmin-actions">
+            <button id="garminSyncBtn" class="btn btn-primary" type="button">立即同步</button>
+            <button id="garminSettingsBtn" class="btn" type="button">連線設定</button>
+            <button id="garminCsvBtn" class="btn" type="button">匯入 Garmin CSV</button>
+            <input id="garminCsvInput" type="file" accept=".csv,text/csv" style="display:none;" />
+          </div>
+        </div>
+
+        <div id="garminSettingsBox" class="settings-box">
+          <div class="form-grid">
+            <div class="field">
+              <label for="icuAthleteId">Intervals.icu Athlete ID</label>
+              <input id="icuAthleteId" type="text" placeholder="0（自動對應本人帳號）" />
+            </div>
+            <div class="field">
+              <label for="icuApiKey">Intervals.icu API Key（僅存於本機瀏覽器）</label>
+              <input id="icuApiKey" type="password" placeholder="貼上 Intervals.icu → Settings → Developer Settings 的 API Key" />
+            </div>
+          </div>
+          <div class="garmin-actions">
+            <button id="garminSaveBtn" class="btn btn-primary" type="button">儲存並同步</button>
+            <button id="garminClearBtn" class="btn" type="button">清除本機設定</button>
+            <span style="font-size:12px; color:var(--muted);">提示：若您已在同瀏覽器的 VeloMind 設定過 Intervals.icu，本頁會自動帶入，無須重複填寫。</span>
+          </div>
+        </div>
+
+        <div id="garminStatusBanner" class="status-banner">
+          <span id="garminStatusMsg">正在檢查本機 Intervals.icu / Garmin 連線設定...</span>
+          <div class="chip-group" id="garminRangeChips">
+            <button class="chip-btn" data-days="90" data-active="false" type="button">近 90 天</button>
+            <button class="chip-btn" data-days="180" data-active="false" type="button">近半年</button>
+            <button class="chip-btn" data-days="365" data-active="true" type="button">近 1 年</button>
+            <button class="chip-btn" data-days="730" data-active="false" type="button">近 2 年</button>
+            <button class="chip-btn" data-days="2500" data-active="false" type="button">全部</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Garmin KPI Row -->
+      <div class="kpi-grid" id="garminKpiGrid">
+        <div class="kpi-card" id="gKpiLatestCard">
+          <div class="kpi-label"><span>最新 Garmin 體重</span><span class="pill" id="gKpiDate">—</span></div>
+          <div class="kpi-value"><span id="gKpiWeight">—</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span id="gKpiBmi">BMI —</span><span id="gKpiSource">尚未同步</span></div>
+        </div>
+        <div class="kpi-card" id="gKpiCheckupCard">
+          <div class="kpi-label"><span>較 114.05 健檢（93.3 kg）</span><span class="pill" id="gKpiCheckupBadge">—</span></div>
+          <div class="kpi-value"><span id="gKpiCheckupDiff">—</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span>基準：114.05.15 健檢</span><span id="gKpiTarget">距 BMI 24 尚差 —</span></div>
+        </div>
+        <div class="kpi-card" id="gKpi30Card">
+          <div class="kpi-label"><span>7 日均線 / 近 30 天變化</span><span class="pill" id="gKpi30Badge">—</span></div>
+          <div class="kpi-value"><span id="gKpiMa7">—</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span id="gKpi30Diff">近 30 天：—</span><span id="gKpiCount">共 0 筆紀錄</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>區間低點 / 高點</span><span class="pill" id="gKpiExtraBadge">體脂 / 心率</span></div>
+          <div class="kpi-value" style="font-size:1.3rem;"><span id="gKpiMinMax">—</span></div>
+          <div class="kpi-meta"><span id="gKpiBodyFat">體脂：—</span><span id="gKpiRhr">靜息心率：—</span></div>
+        </div>
+      </div>
+
+      <!-- Main Garmin Weight Chart -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Garmin 每日體重曲線與歷年健檢基準對照</h2>
+            <p class="card-desc">實線為 7 日移動平均、淡點為每日實測、紅虛線為 114.05 健檢體重（93.3 kg）</p>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="showIdealWeightLine" />
+            <span>顯示 BMI 24 標準線（72.4 kg）</span>
+          </label>
+        </div>
+        <div id="garminChartEmpty" class="empty-garmin">
+          尚未載入 Garmin 體重資料。請點擊上方「連線設定」輸入 Intervals.icu API Key（或使用「匯入 Garmin CSV」）。
+        </div>
+        <div id="garminChartWrap" class="chart-wrap tall" style="display:none;"><canvas id="chartGarminWeight"></canvas></div>
+      </div>
+
+      <!-- Secondary Body Fat / RHR Chart -->
+      <div class="card" id="garminExtraCard" style="margin-bottom: 16px; display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Garmin 體脂率與靜息心率趨勢</h2>
+            <p class="card-desc">同步自 Intervals.icu Wellness 欄位（有紀錄時自動顯示）</p>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartGarminExtra"></canvas></div>
+      </div>
+
+      <!-- Recent 30 Records Table -->
+      <div class="card" id="garminTableCard" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">近期 Garmin 體重紀錄（最新 30 筆）</h2>
+            <p class="card-desc">自動以身高 173.7 cm 換算即時 BMI 並比較 114.05 健檢體重（93.3 kg）</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>體重 (kg)</th>
+                <th>7 日均線</th>
+                <th>即時 BMI</th>
+                <th>較 114.05 健檢</th>
+                <th>體脂率 (%)</th>
+                <th>靜息心率</th>
+                <th>資料來源</th>
+              </tr>
+            </thead>
+            <tbody id="garminTableBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1020,16 +1246,17 @@
     // ---------- Tabs ----------
     const tabButtons = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
+    function switchTab(target) {
+      tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === target)));
+      tabPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+      if (target === "charts" || target === "overview" || target === "garmin") {
+        setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 30);
+      }
+    }
     tabButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-        tabPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
-        if (target === "charts" || target === "overview") {
-          setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 30);
-        }
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+    document.getElementById("garminStatusPill").addEventListener("click", () => switchTab("garmin"));
 
     // ---------- Charts ----------
     const charts = {};
@@ -1325,10 +1552,532 @@
       });
     }
 
+    // ---------- Garmin Live Weight Sync (via Intervals.icu + CSV Fallback) ----------
+    const HEIGHT_M = 1.737; // 114.05.15 健檢身高 173.7 cm
+    const CHECKUP_BASE_WEIGHT = 93.3;
+    const IDEAL_WEIGHT_BMI24 = +(24 * HEIGHT_M * HEIGHT_M).toFixed(1); // 72.4 kg
+    const CHECKUP_WEIGHT_POINTS = [
+      { date: "2017-05-24", weight: 81.8, label: "106.05 健檢" },
+      { date: "2018-05-10", weight: 86.2, label: "107.05 健檢" },
+      { date: "2019-05-22", weight: 83.5, label: "108.05 健檢" },
+      { date: "2021-09-17", weight: 88.8, label: "110.09 健檢" },
+      { date: "2023-05-24", weight: 89.0, label: "112.05 健檢" },
+      { date: "2025-05-15", weight: 93.3, label: "114.05 健檢" }
+    ];
+
+    const HC_ICU_KEY = "hc_intervals_v1";
+    const VELOMIND_KEY = "velomind_settings_v1";
+    const HC_CSV_KEY = "hc_garmin_csv_v1";
+    const HC_CACHE_KEY = "hc_garmin_cache_v1";
+
+    let garminRangeDays = 365;
+    let garminRecords = []; // [{ date, weight, bodyFat, restingHR, source }]
+    let showIdealLine = false;
+
+    function localIsoDate(daysOffset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadGarminConfig() {
+      // 1. Check health-checkup's own saved config
+      try {
+        const own = JSON.parse(localStorage.getItem(HC_ICU_KEY) || "null");
+        if (own && own.apiKey && own.apiKey.trim()) {
+          return { athleteId: (own.athleteId || "0").trim() || "0", apiKey: own.apiKey.trim(), sharedFromVeloMind: false };
+        }
+      } catch {}
+      // 2. Auto-detect shared VeloMind Intervals.icu settings on same origin (neilyokuo.github.io)
+      try {
+        const vm = JSON.parse(localStorage.getItem(VELOMIND_KEY) || "null");
+        if (vm && vm.intervalsApiKey && vm.intervalsApiKey.trim()) {
+          return {
+            athleteId: (vm.intervalsAthleteId || "0").trim() || "0",
+            apiKey: vm.intervalsApiKey.trim(),
+            sharedFromVeloMind: true
+          };
+        }
+      } catch {}
+      return { athleteId: "0", apiKey: "", sharedFromVeloMind: false };
+    }
+
+    function loadCsvRecords() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(HC_CSV_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function loadCachedIcuRecords() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(HC_CACHE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function mergeRecords(icuList, csvList) {
+      const map = new Map();
+      csvList.forEach((r) => {
+        if (r && r.date && Number.isFinite(r.weight)) map.set(r.date, r);
+      });
+      icuList.forEach((r) => {
+        if (r && r.date && Number.isFinite(r.weight)) map.set(r.date, r);
+      });
+      return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function setGarminStatus(text, type = "") {
+      const banner = document.getElementById("garminStatusBanner");
+      const msg = document.getElementById("garminStatusMsg");
+      const pill = document.getElementById("garminStatusPill");
+      msg.textContent = text;
+      banner.className = "status-banner" + (type ? ` ${type}` : "");
+      if (type === "success") {
+        pill.className = "pill pill-btn pill-success";
+      } else if (type === "error") {
+        pill.className = "pill pill-btn pill-error";
+      } else {
+        pill.className = "pill pill-btn";
+      }
+    }
+
+    function calcBmi(weightKg) {
+      return +(weightKg / (HEIGHT_M * HEIGHT_M)).toFixed(2);
+    }
+
+    function bmiLabel(bmi) {
+      if (bmi < 18.5) return { text: "過輕", status: "warning" };
+      if (bmi < 24) return { text: "正常", status: "success" };
+      if (bmi < 27) return { text: "過重", status: "warning" };
+      return { text: "肥胖", status: "error" };
+    }
+
+    function computeRollingMA7(records) {
+      return records.map((rec, idx) => {
+        const curTime = new Date(rec.date + "T00:00:00").getTime();
+        let sum = 0, cnt = 0;
+        for (let j = idx; j >= 0; j--) {
+          const t = new Date(records[j].date + "T00:00:00").getTime();
+          if (curTime - t > 6 * 86400000) break;
+          sum += records[j].weight;
+          cnt++;
+        }
+        return +(sum / cnt).toFixed(2);
+      });
+    }
+
+    function updateOverviewWeightKPI(latest) {
+      if (!latest) return;
+      const bmi = calcBmi(latest.weight);
+      const cls = bmiLabel(bmi);
+      const diffCheckup = +(latest.weight - CHECKUP_BASE_WEIGHT).toFixed(1);
+      const sign = diffCheckup > 0 ? "+" : "";
+
+      const card = document.getElementById("kpiWeightCard");
+      card.className = `kpi-card status-${cls.status}`;
+      document.getElementById("kpiWeightLabel").textContent = `最新體重 (Garmin ${latest.date.slice(5)})`;
+      const badge = document.getElementById("kpiWeightBadge");
+      badge.className = `pill pill-${cls.status}`;
+      badge.textContent = cls.text;
+      document.getElementById("kpiWeightVal").textContent = latest.weight.toFixed(1);
+      document.getElementById("kpiWeightBmi").textContent = `BMI ${bmi.toFixed(2)}（${cls.text}）`;
+      document.getElementById("kpiWeightDelta").textContent = `較 114.05 健檢 ${sign}${diffCheckup.toFixed(1)} kg`;
+
+      const pill = document.getElementById("garminStatusPill");
+      pill.textContent = `Garmin：${latest.weight.toFixed(1)} kg (${latest.date.slice(5)})`;
+      pill.className = "pill pill-btn pill-success";
+    }
+
+    function renderGarminUI() {
+      const emptyEl = document.getElementById("garminChartEmpty");
+      const wrapEl = document.getElementById("garminChartWrap");
+      const extraCard = document.getElementById("garminExtraCard");
+      const tableCard = document.getElementById("garminTableCard");
+
+      if (!garminRecords.length) {
+        emptyEl.style.display = "block";
+        wrapEl.style.display = "none";
+        extraCard.style.display = "none";
+        tableCard.style.display = "none";
+        return;
+      }
+
+      const cutoff = localIsoDate(-garminRangeDays);
+      const filtered = garminRecords.filter((r) => r.date >= cutoff);
+      const view = filtered.length ? filtered : garminRecords;
+      const ma7 = computeRollingMA7(view);
+
+      const latest = view[view.length - 1];
+      const latestMa7 = ma7[ma7.length - 1];
+      const latestBmi = calcBmi(latest.weight);
+      const latestCls = bmiLabel(latestBmi);
+
+      // Update Overview KPI with global latest record
+      updateOverviewWeightKPI(garminRecords[garminRecords.length - 1]);
+
+      // KPI 1: Latest
+      document.getElementById("gKpiLatestCard").className = `kpi-card status-${latestCls.status}`;
+      document.getElementById("gKpiDate").textContent = latest.date;
+      document.getElementById("gKpiWeight").textContent = latest.weight.toFixed(1);
+      document.getElementById("gKpiBmi").textContent = `即時 BMI ${latestBmi.toFixed(2)}（${latestCls.text}）`;
+      document.getElementById("gKpiSource").textContent = latest.source;
+
+      // KPI 2: vs 114.05 Checkup (93.3 kg)
+      const diffCheckup = +(latest.weight - CHECKUP_BASE_WEIGHT).toFixed(1);
+      const signC = diffCheckup > 0 ? "+" : "";
+      const checkupStatus = diffCheckup <= -1 ? "success" : diffCheckup >= 1 ? "error" : "warning";
+      document.getElementById("gKpiCheckupCard").className = `kpi-card status-${checkupStatus}`;
+      document.getElementById("gKpiCheckupDiff").textContent = `${signC}${diffCheckup.toFixed(1)}`;
+      const cBadge = document.getElementById("gKpiCheckupBadge");
+      cBadge.className = `pill pill-${checkupStatus}`;
+      cBadge.textContent = diffCheckup < 0 ? "已下降" : diffCheckup > 0 ? "略上升" : "持平";
+      const toIdeal = +(latest.weight - IDEAL_WEIGHT_BMI24).toFixed(1);
+      document.getElementById("gKpiTarget").textContent = toIdeal > 0 ? `距 BMI 24 尚差 ${toIdeal} kg` : "已達 BMI 24 標準";
+
+      // KPI 3: 7-day MA & 30-day delta
+      const cut30 = localIsoDate(-30);
+      const ref30 = garminRecords.find((r) => r.date >= cut30) || view[0];
+      const diff30 = +(latest.weight - ref30.weight).toFixed(1);
+      const sign30 = diff30 > 0 ? "+" : "";
+      const s30 = diff30 <= -0.5 ? "success" : diff30 >= 0.8 ? "error" : "warning";
+      document.getElementById("gKpi30Card").className = `kpi-card status-${s30}`;
+      document.getElementById("gKpiMa7").textContent = latestMa7.toFixed(1);
+      const b30 = document.getElementById("gKpi30Badge");
+      b30.className = `pill pill-${s30}`;
+      b30.textContent = `${sign30}${diff30.toFixed(1)} kg`;
+      document.getElementById("gKpi30Diff").textContent = `近 30 天：${sign30}${diff30.toFixed(1)} kg`;
+      document.getElementById("gKpiCount").textContent = `區間共 ${view.length} 筆`;
+
+      // KPI 4: Min / Max + BodyFat / RHR
+      const weights = view.map((r) => r.weight);
+      const minW = Math.min(...weights).toFixed(1);
+      const maxW = Math.max(...weights).toFixed(1);
+      document.getElementById("gKpiMinMax").textContent = `${minW} ~ ${maxW} kg`;
+      const lastBf = [...view].reverse().find((r) => Number.isFinite(r.bodyFat));
+      const lastRhr = [...view].reverse().find((r) => Number.isFinite(r.restingHR));
+      document.getElementById("gKpiBodyFat").textContent = lastBf ? `最新體脂：${lastBf.bodyFat.toFixed(1)}%` : "體脂：無紀錄";
+      document.getElementById("gKpiRhr").textContent = lastRhr ? `靜息心率：${Math.round(lastRhr.restingHR)} bpm` : "靜息心率：無紀錄";
+
+      // Main Chart
+      emptyEl.style.display = "none";
+      wrapEl.style.display = "block";
+      const c = getThemeColors();
+      const labels = view.map((r) => r.date);
+      const datasets = [
+        {
+          label: "Garmin 每日實測 (kg)",
+          data: view.map((r) => r.weight),
+          borderColor: "rgba(37, 99, 235, 0.28)",
+          backgroundColor: c.primary,
+          pointRadius: view.length > 120 ? 1.8 : 3,
+          borderWidth: 1.2,
+          tension: 0.15
+        },
+        {
+          label: "7 日移動平均 (kg)",
+          data: ma7,
+          borderColor: c.primary,
+          backgroundColor: c.primary,
+          pointRadius: 0,
+          borderWidth: 2.8,
+          tension: 0.3
+        },
+        {
+          label: "114.05 健檢基準 (93.3 kg)",
+          data: labels.map(() => CHECKUP_BASE_WEIGHT),
+          borderColor: c.error,
+          borderDash: [6, 5],
+          pointRadius: 0,
+          borderWidth: 1.6
+        }
+      ];
+
+      if (showIdealLine) {
+        datasets.push({
+          label: `BMI 24 標準線 (${IDEAL_WEIGHT_BMI24} kg)`,
+          data: labels.map(() => IDEAL_WEIGHT_BMI24),
+          borderColor: c.success,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          borderWidth: 1.6
+        });
+      }
+
+      destroyChart("chartGarminWeight");
+      charts.chartGarminWeight = new Chart(document.getElementById("chartGarminWeight"), {
+        type: "line",
+        data: { labels, datasets },
+        options: baseChartOptions(c, {
+          scales: {
+            x: {
+              ticks: { color: c.muted, maxTicksLimit: 10 },
+              grid: { color: c.grid }
+            },
+            y: {
+              ticks: { color: c.muted, callback: (v) => `${v} kg` },
+              grid: { color: c.grid }
+            }
+          }
+        })
+      });
+
+      // Secondary Chart (Body Fat & Resting HR)
+      const hasBf = view.some((r) => Number.isFinite(r.bodyFat));
+      const hasRhr = view.some((r) => Number.isFinite(r.restingHR));
+      if (hasBf || hasRhr) {
+        extraCard.style.display = "block";
+        const extraDs = [];
+        if (hasBf) {
+          extraDs.push({
+            label: "體脂率 (%)",
+            data: view.map((r) => (Number.isFinite(r.bodyFat) ? r.bodyFat : null)),
+            borderColor: c.warning,
+            backgroundColor: c.warning,
+            spanGaps: true,
+            tension: 0.25,
+            pointRadius: view.length > 120 ? 1.5 : 3,
+            borderWidth: 2.2,
+            yAxisID: "y"
+          });
+        }
+        if (hasRhr) {
+          extraDs.push({
+            label: "靜息心率 (bpm)",
+            data: view.map((r) => (Number.isFinite(r.restingHR) ? r.restingHR : null)),
+            borderColor: c.teal,
+            backgroundColor: c.teal,
+            spanGaps: true,
+            tension: 0.25,
+            pointRadius: view.length > 120 ? 1.5 : 3,
+            borderWidth: 2,
+            yAxisID: hasBf ? "y1" : "y"
+          });
+        }
+        const extraScales = {
+          x: { ticks: { color: c.muted, maxTicksLimit: 10 }, grid: { color: c.grid } },
+          y: { type: "linear", position: "left", ticks: { color: c.muted }, grid: { color: c.grid } }
+        };
+        if (hasBf && hasRhr) {
+          extraScales.y1 = { type: "linear", position: "right", ticks: { color: c.teal }, grid: { drawOnChartArea: false } };
+        }
+        destroyChart("chartGarminExtra");
+        charts.chartGarminExtra = new Chart(document.getElementById("chartGarminExtra"), {
+          type: "line",
+          data: { labels, datasets: extraDs },
+          options: baseChartOptions(c, { scales: extraScales })
+        });
+      } else {
+        extraCard.style.display = "none";
+      }
+
+      // Recent 30 Records Table
+      tableCard.style.display = "block";
+      const recent = view.map((r, i) => ({ ...r, ma7: ma7[i] })).slice(-30).reverse();
+      document.getElementById("garminTableBody").innerHTML = recent.map((r) => {
+        const bmi = calcBmi(r.weight);
+        const cls = bmiLabel(bmi);
+        const d = +(r.weight - CHECKUP_BASE_WEIGHT).toFixed(1);
+        const dSign = d > 0 ? "+" : "";
+        const dCls = d <= -1 ? "val-success" : d >= 1 ? "val-error" : "val-muted";
+        return `<tr>
+          <td>${r.date}</td>
+          <td><strong>${r.weight.toFixed(1)}</strong></td>
+          <td>${r.ma7.toFixed(1)}</td>
+          <td><span class="val-${cls.status}">${bmi.toFixed(2)}</span></td>
+          <td><span class="${dCls}">${dSign}${d.toFixed(1)} kg</span></td>
+          <td>${Number.isFinite(r.bodyFat) ? r.bodyFat.toFixed(1) + "%" : '<span class="val-muted">—</span>'}</td>
+          <td>${Number.isFinite(r.restingHR) ? Math.round(r.restingHR) + " bpm" : '<span class="val-muted">—</span>'}</td>
+          <td class="val-muted">${r.source}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function syncGarminFromIntervals(silent = false) {
+      const cfg = loadGarminConfig();
+      const syncBtn = document.getElementById("garminSyncBtn");
+      const csvList = loadCsvRecords();
+
+      if (!cfg.apiKey) {
+        garminRecords = mergeRecords(loadCachedIcuRecords(), csvList);
+        if (garminRecords.length) {
+          setGarminStatus(`目前顯示本機紀錄（共 ${garminRecords.length} 筆）。如需即時同步 Garmin，請點擊「連線設定」輸入 Intervals.icu API Key。`);
+        } else {
+          setGarminStatus("尚未偵測到 Intervals.icu API Key。請先在 VeloMind 連線，或點擊右上角「連線設定」輸入 API Key（亦支援匯入 Garmin CSV）。");
+        }
+        renderGarminUI();
+        return;
+      }
+
+      syncBtn.disabled = true;
+      syncBtn.textContent = "同步中...";
+      setGarminStatus(cfg.sharedFromVeloMind ? "已自動偵測 VeloMind 連線，正在從 Intervals.icu 同步 Garmin 體重..." : "正在從 Intervals.icu 同步 Garmin 體重...");
+
+      try {
+        const oldest = "2020-01-01";
+        const newest = localIsoDate(0);
+        const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(cfg.athleteId)}/wellness?oldest=${oldest}&newest=${newest}`;
+        const res = await fetch(url, {
+          headers: {
+            Authorization: `Basic ${btoa(`API_KEY:${cfg.apiKey}`)}`,
+            Accept: "application/json"
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}（請確認 Intervals.icu API Key 與權限）`);
+        }
+        const raw = await res.json();
+        const icuList = (Array.isArray(raw) ? raw : [])
+          .filter((w) => w && w.id && Number.isFinite(Number(w.weight)) && Number(w.weight) > 20)
+          .map((w) => ({
+            date: String(w.id).slice(0, 10),
+            weight: +Number(w.weight).toFixed(2),
+            bodyFat: w.bodyFat != null && Number.isFinite(Number(w.bodyFat)) ? +Number(w.bodyFat).toFixed(1) : null,
+            restingHR: w.restingHR != null && Number.isFinite(Number(w.restingHR)) ? +Number(w.restingHR) : null,
+            source: "Garmin / Intervals.icu"
+          }));
+
+        localStorage.setItem(HC_CACHE_KEY, JSON.stringify(icuList));
+        garminRecords = mergeRecords(icuList, csvList);
+        const nowStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        const fromText = cfg.sharedFromVeloMind ? "已自動共用 VeloMind 連線" : "已連線 Intervals.icu";
+        setGarminStatus(`${fromText}｜同步完成（${nowStr}），共載入 ${garminRecords.length} 筆 Garmin 體重紀錄。`, "success");
+        renderGarminUI();
+      } catch (err) {
+        garminRecords = mergeRecords(loadCachedIcuRecords(), csvList);
+        setGarminStatus(`Garmin 同步失敗：${err.message || err}${garminRecords.length ? "（已顯示上次快取紀錄）" : ""}`, "error");
+        renderGarminUI();
+      } finally {
+        syncBtn.disabled = false;
+        syncBtn.textContent = "立即同步";
+      }
+    }
+
+    // Garmin CSV Parser (supports Garmin Connect Weight CSV exports)
+    function parseGarminCsv(text) {
+      const lines = text.replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+      const parsed = [];
+      let currentDate = null;
+      const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+
+      function normalizeDate(str) {
+        const s = str.replace(/"/g, "").trim();
+        let m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+        m = s.match(/([A-Za-z]{3})\s+(\d{1,2}),?\s+(\d{4})/);
+        if (m && monthMap[m[1].toLowerCase()]) {
+          return `${m[3]}-${monthMap[m[1].toLowerCase()]}-${m[2].padStart(2,"0")}`;
+        }
+        return null;
+      }
+
+      for (const line of lines) {
+        const cols = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim());
+        const d0 = normalizeDate(cols[0] || "");
+        if (d0 && cols.length === 1) {
+          currentDate = d0;
+          continue;
+        }
+        const rowDate = d0 || currentDate;
+        if (!rowDate) continue;
+        // Find weight in kg (e.g. "88.5 kg" or numeric 40..180)
+        let weight = null, bodyFat = null;
+        for (const col of cols.slice(d0 ? 1 : 0)) {
+          const wMatch = col.match(/^(\d{2,3}(?:\.\d+)?)\s*(kg|lbs?)?$/i);
+          if (wMatch && weight === null) {
+            let val = parseFloat(wMatch[1]);
+            if (wMatch[2] && /lb/i.test(wMatch[2])) val = val * 0.453592;
+            if (val >= 35 && val <= 200) { weight = +val.toFixed(2); continue; }
+          }
+          const bfMatch = col.match(/^(\d{1,2}(?:\.\d+)?)\s*%$/);
+          if (bfMatch && bodyFat === null) {
+            const val = parseFloat(bfMatch[1]);
+            if (val >= 3 && val <= 65) bodyFat = +val.toFixed(1);
+          }
+        }
+        if (weight !== null) {
+          parsed.push({ date: rowDate, weight, bodyFat, restingHR: null, source: "Garmin CSV" });
+        }
+      }
+      return parsed;
+    }
+
+    // Garmin UI Event Listeners
+    document.getElementById("garminSyncBtn").addEventListener("click", () => syncGarminFromIntervals(false));
+    document.getElementById("garminSettingsBtn").addEventListener("click", () => {
+      const box = document.getElementById("garminSettingsBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        const cfg = loadGarminConfig();
+        document.getElementById("icuAthleteId").value = cfg.athleteId;
+        document.getElementById("icuApiKey").value = cfg.apiKey;
+      }
+    });
+    document.getElementById("garminSaveBtn").addEventListener("click", () => {
+      const athleteId = document.getElementById("icuAthleteId").value.trim() || "0";
+      const apiKey = document.getElementById("icuApiKey").value.trim();
+      localStorage.setItem(HC_ICU_KEY, JSON.stringify({ athleteId, apiKey }));
+      document.getElementById("garminSettingsBox").classList.remove("open");
+      syncGarminFromIntervals(false);
+    });
+    document.getElementById("garminClearBtn").addEventListener("click", () => {
+      localStorage.removeItem(HC_ICU_KEY);
+      localStorage.removeItem(HC_CACHE_KEY);
+      localStorage.removeItem(HC_CSV_KEY);
+      document.getElementById("icuApiKey").value = "";
+      garminRecords = [];
+      setGarminStatus("已清除本機獨立設定與快取（不影響 VeloMind 原有設定）。");
+      renderGarminUI();
+    });
+    document.getElementById("garminCsvBtn").addEventListener("click", () => {
+      document.getElementById("garminCsvInput").click();
+    });
+    document.getElementById("garminCsvInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const imported = parseGarminCsv(String(reader.result || ""));
+        if (!imported.length) {
+          setGarminStatus("無法從 CSV 解析出有效體重紀錄，請確認檔案為 Garmin Connect 匯出的體重 CSV。", "error");
+          return;
+        }
+        const mergedCsv = mergeRecords(imported, loadCsvRecords());
+        localStorage.setItem(HC_CSV_KEY, JSON.stringify(mergedCsv));
+        garminRecords = mergeRecords(loadCachedIcuRecords(), mergedCsv);
+        setGarminStatus(`成功匯入 ${imported.length} 筆 Garmin CSV 體重紀錄（已存於本機瀏覽器）。`, "success");
+        renderGarminUI();
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    document.querySelectorAll("#garminRangeChips .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        garminRangeDays = Number(btn.dataset.days);
+        document.querySelectorAll("#garminRangeChips .chip-btn").forEach((b) => b.setAttribute("data-active", String(b === btn)));
+        renderGarminUI();
+      });
+    });
+    document.getElementById("showIdealWeightLine").addEventListener("change", (e) => {
+      showIdealLine = e.target.checked;
+      renderGarminUI();
+    });
+
+    // Ensure theme toggle also refreshes Garmin charts
+    const _origRenderAllCharts = renderAllCharts;
+    renderAllCharts = function () {
+      _origRenderAllCharts();
+      if (garminRecords.length) renderGarminUI();
+    };
+
     // Init
     renderTable();
     renderChecklist();
     renderAllCharts();
+    syncGarminFromIntervals(true);
   </script>
 </body>
 </html>
