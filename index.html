@@ -651,6 +651,7 @@
         <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">總覽與重點警訊</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="garmin">Garmin 體重即時追蹤</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="charts">互動趨勢圖表</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="imaging-detail">影像與骨密專區 (111.12)</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="table">完整數據總表</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="actions">追蹤與健檢建議</button>
       </nav>
@@ -797,8 +798,9 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">胸腹腔、高階影像與心肺檢查歷年演變</h2>
-            <p class="card-desc">整合歷年胸部 X 光、腹部超音波、111.12 低劑量肺部 CT、腦部 MRI、頸動脈與攝護腺超音波</p>
+            <p class="card-desc">整合歷年胸部 X 光、腹部超音波、111.12 低劑量肺部 CT、腦部 MRI、心電圖與骨密 TBS 報告</p>
           </div>
+          <button id="jumpImagingBtn" class="btn" type="button">查看 111.12 光碟影像與骨密明細 →</button>
         </div>
         <div class="imaging-grid">
           <div class="imaging-card">
@@ -814,10 +816,10 @@
             <div>心電圖：<span class="val-success">正常</span></div>
           </div>
           <div class="imaging-card">
-            <div class="imaging-year">111.12.09（進階健檢）</div>
+            <div class="imaging-year">111.12.09（進階健檢＋光碟）</div>
             <div>肺部 LDCT：<span class="val-warning">無結節；左肺下葉輕微擴張不全</span></div>
             <div>腦部 MRI：<span class="val-error">右側脈絡膜囊腫 1.2cm / 鼻竇炎</span></div>
-            <div>攝護腺超：<span class="val-error">輕度肥大</span>｜腹超/頸動脈/骨密：<span class="val-success">正常</span></div>
+            <div>EKG：<span class="val-success">65 bpm 正常</span>｜TBS：<span class="val-success">1.605 (Z+1.8)</span>｜骨密：<span class="val-success">優良</span></div>
           </div>
           <div class="imaging-card">
             <div class="imaging-year">112.05.24</div>
@@ -1021,6 +1023,157 @@
           </div>
         </div>
         <div class="chart-wrap tall"><canvas id="chartHearing"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TAB: Imaging & Bone Density Detail (111.12 CD Backup) -->
+    <section id="tab-imaging-detail" class="tab-panel" role="tabpanel">
+      <div class="kpi-grid">
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>12 導程心電圖 (EKG)</span><span class="pill pill-success">醫師確認正常</span></div>
+          <div class="kpi-value">65<span class="kpi-unit">bpm</span></div>
+          <div class="kpi-meta"><span>PR 184 / QRS 106 ms</span><span>QTc 408 ms</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>腰椎骨密 DXA (L1–L4)</span><span class="pill pill-success">正常優良</span></div>
+          <div class="kpi-value">1.187<span class="kpi-unit">g/cm²</span></div>
+          <div class="kpi-meta"><span>T +1.3 / Z +1.3</span><span>同齡 119%</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>脊柱骨小樑分數 (TBS)</span><span class="pill pill-success">微結構極佳</span></div>
+          <div class="kpi-value">1.605</div>
+          <div class="kpi-meta"><span>T +1.3 / Z +1.8</span><span>標準 ≥ 1.35</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>右髖部 / 股骨頸 DXA</span><span class="pill pill-success">正常優良</span></div>
+          <div class="kpi-value">1.059<span class="kpi-unit">g/cm²</span></div>
+          <div class="kpi-meta"><span>股骨頸 Z +1.5 (123%)</span><span>總計 Z +1.0</span></div>
+        </div>
+      </div>
+
+      <!-- 2 Interactive Bone Charts -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">骨質密度 DXA 各分節 Z-Score 與 T-Score</h2>
+              <p class="card-desc">全區段皆為正值（同齡標準 Z &gt; -2.0、正常骨密 T ≥ -1.0），骨折風險未增加</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartDxa"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">脊柱骨小樑微結構分數（TBS L1–L4）</h2>
+              <p class="card-desc">評估骨質內部微結構緻密度（綠虛線 1.35 為正常下限，高於 1.50 屬極佳區間）</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartTbs"></canvas></div>
+        </div>
+      </div>
+
+      <!-- 3-Column Imaging & EKG Details -->
+      <div class="three-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🫀 心肺與胸腔影像</h2>
+            <span class="pill pill-warning">重點比對</span>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>12 導程靜態心電圖（EKG）</span><span class="pill pill-success">正常</span></div>
+              <p>心率 65 bpm（RR 923 ms）、PR 184 ms、QRS 106 ms、QT/QTc 392/408 ms、電軸 P 66° / QRS 19° / T 6°。機器初判 Borderline，經醫師覆判確認正常。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>胸部 X 光（Chest PA）</span><span class="pill pill-success">正常</span></div>
+              <p>111.12 肺野無明顯異常陰影、無心臟擴大現象（原圖已存雲端，可與 112/114 年 X 光對照）。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>128 切低劑量肺部 CT（LDCT）</span><span class="pill pill-warning">定期追蹤</span></div>
+              <p>無明顯肺部結節、腫塊、肋膜積水或縱膈腔淋巴腫大；僅左肺下葉局部輕微片狀擴張不全。</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧠 腦部、頭頸與血管影像</h2>
+            <span class="pill pill-error">需追蹤</span>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>1.5T 腦部核磁共振（MRI）</span><span class="pill pill-error">神外追蹤</span></div>
+              <p>腦血管正常（無動脈狹窄或動脈瘤）；右側脈絡膜囊腫 1.2 cm（發育性假性囊腫，建議神經外科定期追蹤）。</p>
+            </li>
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>副鼻竇發現（MRI）</span><span class="pill pill-warning">耳鼻喉科</span></div>
+              <p>疑似雙側上頷竇滯積性囊腫或息肉、左側副鼻竇炎（上頷竇），可於耳鼻喉科追蹤聽力時一併診察。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>頸動脈內皮厚度超音波</span><span class="pill pill-success">正常</span></div>
+              <p>雙側無異常增厚，心血管十年風險評估為 3%。</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🦴 腹腔、泌尿與光碟備份索引</h2>
+            <span class="pill pill-primary">雲端已存</span>
+          </div>
+          <ul class="insight-list">
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>腹部 X 光（KUB）與腹部超音波</span><span class="pill pill-success">正常</span></div>
+              <p>腹部無明顯異常陰影；肝、膽、腎、胰、脾與肝門靜脈皆正常。</p>
+            </li>
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>攝護腺超音波</span><span class="pill pill-error">輕度肥大</span></div>
+              <p>攝護腺輕度肥大，同期 PSA 1.212 ng/mL（正常 &lt;4），建議飲食少油並定期追蹤。</p>
+            </li>
+            <li class="insight-item">
+              <div class="insight-item-title"><span>私人雲端光碟原檔清單</span><span class="pill">已備份</span></div>
+              <p>已於個人 Google 雲端硬碟留存：EKG（2 張）、胸部／腹部 X 光（2 張）、DXA／TBS（4 張）、肺部 CT 與腦部 MRI 圖片包（51.8 MB）及完整 DICOM 光碟備份（共 355 MB），回診可直接調閱。</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Detailed DXA & TBS Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">111.12 骨質密度（DXA）與骨小樑（TBS）完整分節明細</h2>
+            <p class="card-desc">WHO 分類：正常（Normal）｜骨折風險：未增加（Not Increased）</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>部位 / 分節</th>
+                <th>面積 (cm²)</th>
+                <th>骨礦含量 BMC (g)</th>
+                <th>骨密度 BMD (g/cm²)</th>
+                <th>T-Score</th>
+                <th>Z-Score</th>
+                <th>同齡比 AM (%)</th>
+                <th>TBS 骨小樑分數</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>腰椎 L1</td><td>15.72</td><td>18.78</td><td>1.195</td><td class="val-success">+1.9</td><td class="val-success">+1.6</td><td>124%</td><td class="val-success">1.661</td></tr>
+              <tr><td>腰椎 L2</td><td>14.87</td><td>17.31</td><td>1.164</td><td class="val-success">+1.2</td><td class="val-success">+1.4</td><td>120%</td><td class="val-success">1.612</td></tr>
+              <tr><td>腰椎 L3</td><td>17.46</td><td>21.23</td><td>1.216</td><td class="val-success">+1.2</td><td class="val-success">+1.4</td><td>119%</td><td class="val-success">1.610</td></tr>
+              <tr><td>腰椎 L4</td><td>18.88</td><td>22.12</td><td>1.172</td><td class="val-success">+1.0</td><td class="val-success">+1.1</td><td>116%</td><td class="val-success">1.537</td></tr>
+              <tr><td><strong>腰椎總計 (L1–L4)</strong></td><td><strong>66.93</strong></td><td><strong>79.44</strong></td><td><strong>1.187</strong></td><td class="val-success">+1.3</td><td class="val-success">+1.3</td><td><strong>119%</strong></td><td class="val-success">1.605 (Z+1.8)</td></tr>
+              <tr><td>右髖・股骨頸 (Neck)</td><td>5.64</td><td>5.50</td><td>0.974</td><td class="val-success">+1.1</td><td class="val-success">+1.5</td><td>123%</td><td class="val-muted">—</td></tr>
+              <tr><td>右髖・大轉子 (Troch)</td><td>13.03</td><td>10.03</td><td>0.770</td><td class="val-success">+0.7</td><td class="val-success">+0.8</td><td>113%</td><td class="val-muted">—</td></tr>
+              <tr><td>右髖・股骨間區 (Inter)</td><td>20.28</td><td>25.73</td><td>1.269</td><td class="val-success">+1.1</td><td class="val-success">+1.2</td><td>118%</td><td class="val-muted">—</td></tr>
+              <tr><td><strong>右髖部總計 (Total)</strong></td><td><strong>38.95</strong></td><td><strong>41.26</strong></td><td><strong>1.059</strong></td><td class="val-success">+1.0</td><td class="val-success">+1.0</td><td><strong>116%</strong></td><td class="val-muted">—</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1292,7 +1445,7 @@
     function switchTab(target) {
       tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === target)));
       tabPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
-      if (target === "charts" || target === "overview" || target === "garmin") {
+      if (target === "charts" || target === "overview" || target === "garmin" || target === "imaging-detail") {
         setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 30);
       }
     }
@@ -1300,6 +1453,8 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
     document.getElementById("garminStatusPill").addEventListener("click", () => switchTab("garmin"));
+    const jumpImgBtn = document.getElementById("jumpImagingBtn");
+    if (jumpImgBtn) jumpImgBtn.addEventListener("click", () => { switchTab("imaging-detail"); window.scrollTo({ top: 0, behavior: "smooth" }); });
 
     // ---------- Charts ----------
     const charts = {};
@@ -1476,6 +1631,50 @@
           }
         })
       });
+
+      // Tab: Imaging Detail - DXA Z-Score & T-Score Chart
+      const dxaCanvas = document.getElementById("chartDxa");
+      if (dxaCanvas) {
+        destroyChart("chartDxa");
+        charts.chartDxa = new Chart(dxaCanvas, {
+          type: "bar",
+          data: {
+            labels: ["腰椎 L1", "腰椎 L2", "腰椎 L3", "腰椎 L4", "腰椎總計", "股骨頸", "右髖總計"],
+            datasets: [
+              { label: "Z-Score (同齡比較)", data: [1.6, 1.4, 1.4, 1.1, 1.3, 1.5, 1.0], backgroundColor: c.success, borderRadius: 6 },
+              { label: "T-Score (年輕基準)", data: [1.9, 1.2, 1.2, 1.0, 1.3, 1.1, 1.0], backgroundColor: c.primary, borderRadius: 6 }
+            ]
+          },
+          options: baseChartOptions(c, {
+            scales: {
+              x: { ticks: { color: c.muted }, grid: { display: false } },
+              y: { min: 0, max: 2.4, ticks: { color: c.muted, callback: (v) => `+${v}` }, grid: { color: c.grid }, title: { display: true, text: "標準差 (SD，正值代表優於基準)", color: c.muted } }
+            }
+          })
+        });
+      }
+
+      // Tab: Imaging Detail - TBS Chart
+      const tbsCanvas = document.getElementById("chartTbs");
+      if (tbsCanvas) {
+        destroyChart("chartTbs");
+        charts.chartTbs = new Chart(tbsCanvas, {
+          type: "bar",
+          data: {
+            labels: ["L1", "L2", "L3", "L4", "L1–L4 總計"],
+            datasets: [
+              { label: "TBS 骨小樑分數", data: [1.661, 1.612, 1.610, 1.537, 1.605], backgroundColor: [c.teal, c.teal, c.teal, c.teal, c.success], borderRadius: 6 },
+              { label: "正常下限 (1.35)", data: [1.35, 1.35, 1.35, 1.35, 1.35], type: "line", borderColor: c.warning, borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
+            ]
+          },
+          options: baseChartOptions(c, {
+            scales: {
+              x: { ticks: { color: c.muted }, grid: { display: false } },
+              y: { min: 1.1, max: 1.8, ticks: { color: c.muted }, grid: { color: c.grid }, title: { display: true, text: "TBS 分數", color: c.muted } }
+            }
+          })
+        });
+      }
 
       renderHearingChart();
     }
