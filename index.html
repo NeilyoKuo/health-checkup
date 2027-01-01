@@ -702,8 +702,8 @@
           </div>
           <ul class="insight-list">
             <li class="insight-item error">
-              <div class="insight-item-title"><span>肺部影像需追蹤比對</span><span class="pill pill-error">最優先</span></div>
-              <p>111.12 LDCT 無明顯結節（僅左肺下葉輕微片狀擴張不全），但 112、114 年胸部 X 光連兩次出現結節／重疊陰影，建議攜帶舊片至胸腔科評估。</p>
+              <div class="insight-item-title"><span>肺部 LDCT 定期追蹤（右肺 ≤6 mm）</span><span class="pill pill-error">最優先</span></div>
+              <p>114.06.19 追蹤 LDCT 顯示左上肺乾淨（化解 X 光重疊疑慮），但右肺見最大 6 mm 小結節（Lung-RADS 2 良性／惰性表現），當時無 111.12 舊片對照；目前已逾 12 個月追蹤期，建議攜帶兩份舊片追蹤。</p>
             </li>
             <li class="insight-item error" id="alertWeightItem">
               <div class="insight-item-title"><span id="alertWeightTitle">體位肥胖與胰島素抗性偏高</span><span class="pill pill-error" id="alertWeightBadge">肥胖</span></div>
@@ -798,9 +798,9 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">胸腹腔、高階影像與心肺檢查歷年演變</h2>
-            <p class="card-desc">整合歷年胸部 X 光、腹部超音波、111.12 低劑量肺部 CT、腦部 MRI、心電圖與骨密 TBS 報告</p>
+            <p class="card-desc">整合歷年胸部 X 光、腹部超音波、111.12／114.06 兩次低劑量肺部 CT、腦部 MRI、心電圖與骨密 TBS 報告</p>
           </div>
-          <button id="jumpImagingBtn" class="btn" type="button">查看 111.12 光碟影像與骨密明細 →</button>
+          <button id="jumpImagingBtn" class="btn" type="button">查看高階影像與骨密明細 →</button>
         </div>
         <div class="imaging-grid">
           <div class="imaging-card">
@@ -828,10 +828,10 @@
             <div>心電圖 / 肺功能：<span class="val-success">正常</span>（FVC 3740）</div>
           </div>
           <div class="imaging-card">
-            <div class="imaging-year">114.05.15（最新）</div>
+            <div class="imaging-year">114.05.15／06.19（最新）</div>
             <div>胸部 X 光：<span class="val-error">左上肺野小結節／重疊陰影</span></div>
-            <div>腹部超音波：<span class="val-success">正常（已改善）</span></div>
-            <div>心電圖 / 肺功能：<span class="val-success">正常</span>（FVC 4160）</div>
+            <div>06.19 LDCT：<span class="val-warning">右肺小結節 ≤6 mm（Lung-RADS 2）</span>｜<span class="val-muted">左肺線性擴張不全</span></div>
+            <div>腹部超音波：<span class="val-success">正常（已改善）</span>｜肺功能：<span class="val-success">正常</span>（FVC 4160）</div>
           </div>
         </div>
       </div>
@@ -1089,9 +1089,13 @@
               <div class="insight-item-title"><span>胸部 X 光（Chest PA）</span><span class="pill pill-success">正常</span></div>
               <p>111.12 肺野無明顯異常陰影、無心臟擴大現象（原圖已存雲端，可與 112/114 年 X 光對照）。</p>
             </li>
+            <li class="insight-item error">
+              <div class="insight-item-title"><span>114.06.19 追蹤 LDCT（0.94 mSv｜Lung-RADS 2）</span><span class="pill pill-error">最新肺部 CT</span></div>
+              <p>劑量 CTDIvol 1.67 mGy / DLP 66.95 mGy·cm（有效劑量約 0.94 mSv）。右肺見小結節（最大至 6 mm，Se/Im 202/173 等），分類為 <strong>Lung-RADS v2022 Category 2（良性／惰性表現）</strong>，建議胸腔科追蹤；另見左肺線性擴張不全（與 111.12 一致）、右第八肋骨骨島（良性）及退化性脊椎。當時院方無 111.12 舊 CT 片對照，建議下次攜帶兩份舊片比對。</p>
+            </li>
             <li class="insight-item warning">
-              <div class="insight-item-title"><span>128 切低劑量肺部 CT（LDCT｜1.15 mSv）</span><span class="pill pill-warning">重點比對</span></div>
-              <p>劑量 CTDIvol 2.03 mGy / DLP 82.37 mGy·cm（有效劑量約 1.15 mSv）。2 mm 薄切檢視雙側上肺（含左上肺野）完全乾淨、無結節或 GGO；左肺下葉後基底段靠近肋膜處見極細線狀微擴張不全，無積水或腫大淋巴結。建議攜帶本次 DICOM 至胸腔科與 112/114 年 X 光比對。</p>
+              <div class="insight-item-title"><span>111.12.09 基準 LDCT（1.15 mSv｜128 切）</span><span class="pill pill-warning">舊片基準</span></div>
+              <p>劑量 CTDIvol 2.03 mGy / DLP 82.37 mGy·cm（有效劑量約 1.15 mSv）。2 mm 薄切檢視雙側上肺（含左上肺野）乾淨無結節或 GGO；左肺下葉後基底段靠近肋膜處見極細線狀微擴張不全，無積水或腫大淋巴結。</p>
             </li>
           </ul>
         </div>
@@ -1242,8 +1246,8 @@
           </div>
           <ul class="insight-list">
             <li class="insight-item error">
-              <div class="insight-item-title"><span>低劑量肺部電腦斷層（LDCT）</span><span class="pill pill-error">強烈建議</span></div>
-              <p>112、114 年連續兩次胸部 X 光皆標示肺野結節狀或重疊陰影，LDCT 可精準判別結節性質與大小。</p>
+              <div class="insight-item-title"><span>低劑量肺部電腦斷層（LDCT 定期追蹤）</span><span class="pill pill-error">強烈建議</span></div>
+              <p>114.06.19 LDCT 發現右肺小結節（最大 6 mm，Lung-RADS Category 2），已逾 12 個月標準追蹤期；建議下次健檢納入 LDCT 並攜帶 111.12 與 114.06 兩份舊片確認結節穩定無變化。</p>
             </li>
             <li class="insight-item warning">
               <div class="insight-item-title"><span>糖化血色素（HbA1c）</span><span class="pill pill-warning">建議納入</span></div>
@@ -1387,14 +1391,14 @@
           { name: "脊柱骨小樑分數 (TBS L1–L4)", unit: "TBS", ref: "≥ 1.35", vals: ["—", "—", "—", "—", { v: "1.605 (Z=1.8)", s: "success" }, "—", "—"], trend: "骨微結構極佳（T=1.3 / Z=1.8）", flag: false },
           { name: "頸動脈內皮厚度超音波", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "雙側無異常增厚", s: "success" }, "—", "—"], trend: "正常", flag: false },
           { name: "攝護腺超音波", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "攝護腺輕度肥大", s: "error" }, "—", "—"], trend: "🔴 建議定期追蹤與飲食控制", flag: true },
-          { name: "128切低劑量肺部 CT (LDCT)", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "無結節；左肺下葉輕微擴張不全", s: "error" }, "—", "—"], trend: "🔴 建議與近期 X 光比對追蹤", flag: true },
+          { name: "低劑量肺部 CT (LDCT)", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "無結節；左下肺輕微擴張不全", s: "warning" }, "—", { v: "06.19 右肺結節≤6mm (Lung-RADS 2)", s: "error" }], trend: "🔴 114.06 檢出右肺 ≤6 mm，已逾 12 個月建議追蹤", flag: true },
           { name: "1.5T 腦部核磁共振 (MRI)", unit: "—", ref: "正常", vals: ["—", "—", "—", "—", { v: "右側脈絡膜囊腫 1.2cm / 副鼻竇炎", s: "error" }, "—", "—"], trend: "🔴 建議神外與耳鼻喉科追蹤", flag: true }
         ]
       }
     ];
 
     const CHECKLIST_ITEMS = [
-      { id: "cxr", priority: "error", badge: "最優先", title: "安排胸腔科門診比對 111.12 LDCT 與 112/114 胸部 X 光", desc: "111.12 LDCT 無結節（僅左下肺輕微擴張不全），但 112、114 年 X 光皆出現結節陰影，建議胸腔科比對並評估再次 LDCT。" },
+      { id: "cxr", priority: "error", badge: "最優先", title: "追蹤 114.06.19 LDCT 右肺小結節（≤6 mm，Lung-RADS 2）", desc: "114.06.19 LDCT 證實左上肺乾淨，但右肺見最大 6 mm 小結節（Lung-RADS 2），當時無 111.12 舊片可對照；已逾 12 個月建議安排新 LDCT 並攜帶兩份舊片三點比對。" },
       { id: "mri", priority: "error", badge: "神外/ENT", title: "追蹤 111.12 腦部 MRI 發現（右側脈絡膜囊腫 1.2 cm／副鼻竇炎）", desc: "脈絡膜囊腫多為良性發育性假性囊腫，建議神經外科定期追蹤；雙側上頷竇囊腫／左側副鼻竇炎可於耳鼻喉科一併診察。" },
       { id: "ent", priority: "error", badge: "建議預約", title: "耳鼻喉科純音聽力複檢與落實噪音防護", desc: "114 年左耳 6k/8k Hz 達 40–45 dB，作業現場確實配戴耳塞／耳罩，避免聽力持續下降。" },
       { id: "weight", priority: "error", badge: "代謝核心", title: "減糖減重以改善體脂（30.5%）與胰島素抗性（HOMA-IR 2.80）", desc: "目標先將腰圍從 97 cm 降至 90 cm 以下，同步降低糖尿病、高血壓風險。" },
